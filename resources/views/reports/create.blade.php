@@ -3,41 +3,75 @@
 @section('title', 'Buat Pengaduan HAM Baru — LaporHAM')
 
 @section('content')
-<div class="bg-navy text-white py-12 border-b border-slate-800">
-    <div class="max-w-4xl mx-auto px-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
-            <span class="material-symbols-outlined text-[15px] text-crimson">shield_person</span>
+<div class="bg-[#131b2e] text-white py-12 border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-wider text-slate-100 mb-4">
+            <span class="material-symbols-outlined text-[15px] text-red-300" aria-hidden="true">shield_person</span>
             <span>Kanal Resmi &amp; Terenkripsi</span>
         </div>
         <h1 class="font-display text-3xl md:text-4xl font-extrabold tracking-tight">Buat Pengaduan Baru</h1>
-        <p class="text-slate-300 mt-2 text-sm md:text-base max-w-2xl">
-            Sampaikan dugaan pelanggaran hak asasi manusia atau aspirasi demokrasi secara akurat. Data NIK dan nomor telepon Anda dilindungi dengan enkripsi penuh.
+        <p class="text-slate-200 mt-2 text-sm md:text-base max-w-2xl leading-relaxed">
+            Sampaikan dugaan pelanggaran hak asasi manusia atau aspirasi demokrasi secara akurat. Data identitas pelapor dilindungi dengan enkripsi penuh dan kontrol akses ketat.
         </p>
     </div>
 </div>
 
-<div class="max-w-4xl mx-auto px-6 py-10">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <!-- 3-Step Form Progress Bar -->
+    <nav aria-label="Tahapan Pengisian Pengaduan" class="mb-8 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-3 sm:p-4">
+        <ol class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+            <li>
+                <a href="#step-identitas"
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#131b2e] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                    <span class="w-7 h-7 rounded-lg bg-[#bb0112] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">01</span>
+                    <span class="text-xs sm:text-sm font-semibold text-[#131b2e]">Identitas Pelapor</span>
+                </a>
+            </li>
+            <li>
+                <a href="#step-peristiwa"
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#131b2e] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                    <span class="w-7 h-7 rounded-lg bg-[#131b2e] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">02</span>
+                    <span class="text-xs sm:text-sm font-semibold text-[#131b2e]">Detail Peristiwa</span>
+                </a>
+            </li>
+            <li>
+                <a href="#step-kronologi"
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#131b2e] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                    <span class="w-7 h-7 rounded-lg bg-[#131b2e] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">03</span>
+                    <span class="text-xs sm:text-sm font-semibold text-[#131b2e]">Kronologi &amp; Bukti</span>
+                </a>
+            </li>
+        </ol>
+    </nav>
+
     <form action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data" class="space-y-8">
         @csrf
 
         <!-- Section 1: Identitas Pelapor -->
-        <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
-            <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
-                <span class="w-9 h-9 rounded-xl bg-navy text-white font-display font-bold text-sm flex items-center justify-center shrink-0">01</span>
-                <div>
-                    <h2 class="font-display text-lg font-bold text-navy">Identitas Pelapor</h2>
-                    <p class="text-xs text-slate-500">Digunakan khusus untuk verifikasi validitas laporan oleh tim Verifikator HAM.</p>
+        <section id="step-identitas" class="scroll-mt-24 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 md:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">01</span>
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-[#131b2e]">Identitas Pelapor</h2>
+                        <p class="text-xs text-slate-600">Digunakan khusus untuk verifikasi validitas laporan oleh tim Verifikator HAM.</p>
+                    </div>
                 </div>
+
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 self-start sm:self-center shrink-0">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">enhanced_encryption</span>
+                    <span>NIK &amp; No. Telepon dienkripsi AES-256</span>
+                </span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="reporter_nik" class="block text-sm font-semibold text-navy mb-2">
-                        NIK (Nomor Induk Kependudukan) <span class="text-crimson">*</span>
+                    <label for="reporter_nik" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                        NIK (Nomor Induk Kependudukan) <span class="text-[#bb0112]">*</span>
                     </label>
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]">badge</span>
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
                         </span>
                         <input type="text"
                                id="reporter_nik"
@@ -47,54 +81,54 @@
                                inputmode="numeric"
                                required
                                placeholder="Contoh: 3171012345678901"
-                               class="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-navy placeholder:text-slate-400 focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none transition">
+                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
                     </div>
                     @error('nik')
-                        <p class="mt-1.5 text-xs text-crimson font-medium">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="reporter_phone" class="block text-sm font-semibold text-navy mb-2">
-                        Nomor Telepon / WhatsApp Aktif <span class="text-crimson">*</span>
+                    <label for="reporter_phone" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                        Nomor Telepon / WhatsApp Aktif <span class="text-[#bb0112]">*</span>
                     </label>
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]">call</span>
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
                         </span>
                         <input type="text"
                                id="reporter_phone"
                                name="phone"
-                               value="{{ old('reporter_phone', auth()->user()->phone ?? '') }}"
+                               value="{{ old('phone', auth()->user()->phone ?? '') }}"
                                required
                                placeholder="Contoh: 081234567890"
-                               class="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-navy placeholder:text-slate-400 focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none transition">
+                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
                     </div>
                     @error('phone')
-                        <p class="mt-1.5 text-xs text-crimson font-medium">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
         </section>
 
         <!-- Section 2: Detail Peristiwa (relative z-30 & NO overflow-hidden so dropdown floats cleanly) -->
-        <section class="relative z-30 bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
+        <section id="step-peristiwa" class="scroll-mt-24 relative z-30 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 md:p-8">
             <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
-                <span class="w-9 h-9 rounded-xl bg-navy text-white font-display font-bold text-sm flex items-center justify-center shrink-0">02</span>
+                <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">02</span>
                 <div>
-                    <h2 class="font-display text-lg font-bold text-navy">Detail Peristiwa</h2>
-                    <p class="text-xs text-slate-500">Jelaskan judul, kategori pelanggaran, waktu, dan lokasi kejadian secara spesifik.</p>
+                    <h2 class="font-display text-lg font-bold text-[#131b2e]">Detail Peristiwa</h2>
+                    <p class="text-xs text-slate-600">Jelaskan judul, kategori pelanggaran, waktu, dan lokasi kejadian secara spesifik.</p>
                 </div>
             </div>
 
             <div class="space-y-6">
                 <div>
-                    <label for="title" class="block text-sm font-semibold text-navy mb-2">
-                        Judul Laporan <span class="text-crimson">*</span>
+                    <label for="title" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                        Judul Laporan <span class="text-[#bb0112]">*</span>
                     </label>
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]">edit_note</span>
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_note</span>
                         </span>
                         <input type="text"
                                id="title"
@@ -102,26 +136,26 @@
                                value="{{ old('caseTitle') }}"
                                required
                                placeholder="Ringkasan singkat peristiwa atau aspirasi..."
-                               class="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-navy placeholder:text-slate-400 focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none transition">
+                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
                     </div>
                     @error('caseTitle')
-                        <p class="mt-1.5 text-xs text-crimson font-medium">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label for="category" class="block text-sm font-semibold text-navy mb-2">
-                            Kategori Pengaduan <span class="text-crimson">*</span>
+                        <label for="category" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                            Kategori Pengaduan <span class="text-[#bb0112]">*</span>
                         </label>
                         <div class="relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                <span class="material-symbols-outlined text-[20px]">category</span>
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
                             </span>
                             <select id="category"
                                     name="category"
                                     required
-                                    class="w-full h-11 pl-11 pr-10 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-navy focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none transition appearance-none">
+                                    class="w-full min-h-[44px] h-11 pl-11 pr-10 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200 appearance-none cursor-pointer">
                                 <option value="" disabled {{ old('category') ? '' : 'selected' }}>Pilih kategori pelanggaran / aspirasi</option>
                                 @php
                                     $categories = [
@@ -138,21 +172,21 @@
                                 @endforeach
                             </select>
                             <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-                                <span class="material-symbols-outlined text-[20px]">expand_more</span>
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>
                             </span>
                         </div>
                         @error('category')
-                            <p class="mt-1.5 text-xs text-crimson font-medium">{{ $message }}</p>
+                            <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <div>
-                        <label for="incident_date" class="block text-sm font-semibold text-navy mb-2">
-                            Tanggal Kejadian <span class="text-crimson">*</span>
+                        <label for="incident_date" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                            Tanggal Kejadian <span class="text-[#bb0112]">*</span>
                         </label>
                         <div class="relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
                             </span>
                             <input type="date"
                                    id="incident_date"
@@ -160,30 +194,29 @@
                                    value="{{ old('eventDate') }}"
                                    max="{{ date('Y-m-d') }}"
                                    required
-                                   class="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-navy focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none transition">
+                                   class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
                         </div>
                         @error('eventDate')
-                            <p class="mt-1.5 text-xs text-crimson font-medium">{{ $message }}</p>
+                            <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
 
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <label for="incident_location" class="block text-sm font-semibold text-navy">
-                            Lokasi Kejadian <span class="text-crimson">*</span>
+                        <label for="incident_location" class="block text-sm font-semibold text-[#131b2e]">
+                            Lokasi Kejadian <span class="text-[#bb0112]">*</span>
                         </label>
                         <button type="button"
                                 id="btn-geolocate"
-                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-crimson hover:text-crimson-dark transition-colors">
-                            <span class="material-symbols-outlined text-[16px]">my_location</span>
-                            <span>Gunakan Lokasi Saat Ini</span>
+                                class="min-h-[36px] px-3 py-1 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#bb0112]/40 hover:bg-red-50 text-xs font-semibold text-[#bb0112] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1">
+                            Gunakan Lokasi Saat Ini
                         </button>
                     </div>
 
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]">location_on</span>
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_on</span>
                         </span>
                         <input type="text"
                                id="incident_location"
@@ -192,60 +225,60 @@
                                required
                                autocomplete="off"
                                placeholder="Ketik nama jalan, kecamatan, atau kota/kabupaten..."
-                               class="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-navy placeholder:text-slate-400 focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none transition">
+                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
 
                         <div id="location-results"
                              class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100">
                         </div>
                     </div>
-                    <p id="location-status" class="mt-1.5 text-xs text-slate-500">
+                    <p id="location-status" class="mt-1.5 text-xs text-slate-600">
                         Ketik minimal 3 huruf untuk saran alamat otomatis dari OpenStreetMap.
                     </p>
                     @error('location')
-                        <p class="mt-1 text-xs text-crimson font-medium">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
         </section>
 
         <!-- Section 3: Kronologi & Bukti (relative z-10 so Section 2 dropdown floats cleanly above it) -->
-        <section class="relative z-10 bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
+        <section id="step-kronologi" class="scroll-mt-24 relative z-10 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 md:p-8">
             <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
-                <span class="w-9 h-9 rounded-xl bg-navy text-white font-display font-bold text-sm flex items-center justify-center shrink-0">03</span>
+                <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">03</span>
                 <div>
-                    <h2 class="font-display text-lg font-bold text-navy">Kronologi &amp; Bukti Pendukung</h2>
-                    <p class="text-xs text-slate-500">Uraikan kronologi kejadian secara runtut dan lampirkan bukti bila tersedia.</p>
+                    <h2 class="font-display text-lg font-bold text-[#131b2e]">Kronologi &amp; Bukti Pendukung</h2>
+                    <p class="text-xs text-slate-600">Uraikan kronologi kejadian secara runtut dan lampirkan bukti bila tersedia.</p>
                 </div>
             </div>
 
             <div class="space-y-6">
                 <div>
-                    <label for="description" class="block text-sm font-semibold text-navy mb-2">
-                        Kronologi Lengkap Peristiwa <span class="text-crimson">*</span>
+                    <label for="description" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                        Kronologi Lengkap Peristiwa <span class="text-[#bb0112]">*</span>
                     </label>
                     <textarea id="description"
                               name="chronology"
                               rows="6"
                               required
                               placeholder="Jelaskan siapa yang terlibat, apa yang terjadi, kapan dan bagaimana rangkaian peristiwa berlangsung..."
-                              class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-navy placeholder:text-slate-400 focus:bg-white focus:border-navy focus:ring-2 focus:ring-navy/10 outline-none transition leading-relaxed">{{ old('chronology') }}</textarea>
+                              class="w-full p-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200 leading-relaxed">{{ old('chronology') }}</textarea>
                     @error('chronology')
-                        <p class="mt-1.5 text-xs text-crimson font-medium">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="evidence" class="block text-sm font-semibold text-navy mb-2">
+                    <label for="evidence" class="block text-sm font-semibold text-[#131b2e] mb-2">
                         Dokumen / Foto Bukti (Opsional)
                     </label>
                     <label for="evidence"
-                           class="flex flex-col items-center justify-center w-full px-6 py-8 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50/60 hover:bg-slate-50 hover:border-navy/40 cursor-pointer transition">
-                        <span class="w-11 h-11 rounded-full bg-navy/5 text-navy flex items-center justify-center mb-3">
-                            <span class="material-symbols-outlined text-[24px]">upload_file</span>
+                           class="flex flex-col items-center justify-center w-full px-6 py-8 border-2 border-dashed border-slate-300 rounded-xl bg-[#f8fafc] hover:bg-slate-100/70 hover:border-[#131b2e]/50 cursor-pointer transition-all duration-200">
+                        <span class="w-11 h-11 rounded-full bg-[#131b2e]/5 border border-[#e2e8f0] text-[#131b2e] flex items-center justify-center mb-3">
+                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">upload_file</span>
                         </span>
-                        <span class="text-sm font-semibold text-navy">Klik untuk memilih berkas bukti</span>
-                        <span id="evidence-filename" class="text-xs text-slate-500 mt-1">
-                            Format: JPG, JPEG, PNG, atau PDF (Maks. 5 MB) — Disimpan di penyimpanan privat terproteksi.
+                        <span class="text-sm font-semibold text-[#131b2e]">Klik untuk memilih berkas bukti</span>
+                        <span id="evidence-filename" class="text-xs text-slate-600 mt-1 text-center">
+                            Format: JPG, JPEG, PNG, atau PDF (Maks. 2 MB) — Disimpan di penyimpanan privat terproteksi.
                         </span>
                         <input id="evidence"
                                name="evidence"
@@ -254,24 +287,22 @@
                                class="sr-only">
                     </label>
                     @error('evidence')
-                        <p class="mt-1.5 text-xs text-crimson font-medium">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
         </section>
 
-        <!-- Form Actions -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+        <!-- Clean Typographic Form Actions -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-2">
             <a href="{{ route('reports.index') }}"
-               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
-                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-                <span>Kembali ke Laporan Saya</span>
+               class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-2xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 transition-all duration-200 cursor-pointer">
+                Kembali ke Laporan Saya
             </a>
 
             <button type="submit"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-sm font-semibold shadow-sm transition">
-                <span class="material-symbols-outlined text-[18px]">send</span>
-                <span>Kirim Pengaduan Resmi</span>
+                    class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#9e010f] shadow-sm shadow-[#bb0112]/25 hover:shadow-md hover:shadow-[#bb0112]/35 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 transition-all duration-200 cursor-pointer">
+                Kirim Pengaduan Resmi
             </button>
         </div>
     </form>

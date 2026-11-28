@@ -3,14 +3,14 @@
 @section('title', 'Verifikasi MFA Admin — LaporHAM')
 
 @section('content')
-<div class="py-12 md:py-16 px-6">
-    <div class="max-w-5xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12" data-reveal>
+<div class="py-12 md:py-16 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto bg-white border border-[#e2e8f0] rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12" data-reveal>
 
         <!-- Left Branding & Security Panel -->
         <div class="lg:col-span-5 bg-[#131b2e] text-white p-8 md:p-10 flex flex-col justify-between">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wider uppercase text-slate-200 mb-6">
-                    <span class="material-symbols-outlined text-[15px] text-[#bb0112]">security</span>
+                    <span class="material-symbols-outlined text-[15px] text-[#bb0112]" aria-hidden="true">security</span>
                     <span>2-Step Verification (A07:2025)</span>
                 </div>
                 <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
@@ -22,17 +22,17 @@
 
                 <ul class="mt-8 space-y-4 text-xs text-slate-300">
                     <li class="flex items-start gap-3">
-                        <span class="material-symbols-outlined text-[18px] text-[#bb0112] shrink-0">timer</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#bb0112] shrink-0" aria-hidden="true">timer</span>
                         <span>Kode OTP berlaku untuk sesi verifikasi aktif dan langsung dihapus setelah tervalidasi.</span>
                     </li>
                     <li class="flex items-start gap-3">
-                        <span class="material-symbols-outlined text-[18px] text-[#bb0112] shrink-0">history</span>
-                        <span>Setiap percobaan verifikasi MFA dicatat ke dalam tabel audit <code class="text-white">security_logs</code>.</span>
+                        <span class="material-symbols-outlined text-[18px] text-[#bb0112] shrink-0" aria-hidden="true">history</span>
+                        <span>Setiap percobaan verifikasi MFA dicatat ke dalam tabel audit <code class="text-white font-mono">security_logs</code>.</span>
                     </li>
                 </ul>
             </div>
 
-            <div class="mt-10 pt-6 border-t border-white/10 text-xs text-slate-400">
+            <div class="mt-10 pt-6 border-t border-white/10 text-xs text-slate-300">
                 &copy; 2026 LaporHAM &bull; Multi-Factor Authentication Gate
             </div>
         </div>
@@ -41,7 +41,7 @@
         <div class="lg:col-span-7 p-8 md:p-12 flex flex-col justify-center">
             <div class="mb-6">
                 <h2 class="font-display text-2xl font-bold text-[#131b2e]">Masukkan Kode OTP</h2>
-                <p class="text-sm text-slate-500 mt-1">
+                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
                     Verifikasi identitas Anda untuk akun <span class="font-semibold text-[#131b2e]">{{ auth()->user()->email }}</span>.
                 </p>
             </div>
@@ -51,11 +51,11 @@
             @endphp
 
             @if($persistentOtp)
-                <div class="mb-6 p-4 rounded-xl bg-amber-50/90 border border-amber-300/80 shadow-xs">
+                <div class="mb-6 p-4 rounded-xl bg-amber-50/90 border border-amber-300/80 shadow-sm">
                     <div class="flex items-center justify-between gap-3 flex-wrap">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-lg bg-[#131b2e] text-amber-300 flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined text-[18px]">developer_mode</span>
+                            <span class="w-9 h-9 rounded-lg bg-[#131b2e] text-amber-300 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">developer_mode</span>
                             </span>
                             <div>
                                 <p class="text-xs font-bold uppercase tracking-wider text-[#131b2e]">
@@ -67,7 +67,7 @@
                             </div>
                         </div>
 
-                        <span class="px-3.5 py-1.5 rounded-lg bg-[#131b2e] text-white font-mono text-base font-bold tracking-[0.25em] select-all shadow-xs">
+                        <span class="px-3.5 py-1.5 rounded-lg bg-[#131b2e] text-white font-mono text-base font-bold tracking-[0.25em] select-all shadow-sm tabular-nums">
                             {{ $persistentOtp }}
                         </span>
                     </div>
@@ -78,28 +78,29 @@
                 @csrf
 
                 <div>
-                    <label for="otp" class="block text-sm font-semibold text-[#131b2e] mb-2">Kode Verifikasi 6 Digit</label>
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]">key</span>
-                        </span>
-                        <input type="text"
-                               id="otp"
-                               name="otp"
-                               required
-                               autofocus
-                               maxlength="6"
-                               inputmode="numeric"
-                               autocomplete="one-time-code"
-                               placeholder="••••••"
-                               class="w-full h-11 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 font-mono text-base tracking-[0.35em] text-[#131b2e] placeholder:text-slate-400 placeholder:tracking-normal focus:bg-white focus:border-[#131b2e] focus:ring-2 focus:ring-[#131b2e]/10 outline-none transition">
-                    </div>
+                    <label for="otp" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                        Kode Verifikasi 6 Digit
+                    </label>
+                    <input type="text"
+                           id="otp"
+                           name="otp"
+                           value="{{ old('otp') }}"
+                           required
+                           autofocus
+                           inputmode="numeric"
+                           pattern="[0-9]{6}"
+                           maxlength="6"
+                           autocomplete="one-time-code"
+                           placeholder="000000"
+                           class="w-full min-h-[48px] h-12 px-4 rounded-xl border border-slate-300 bg-[#f8fafc] font-mono text-lg font-bold tracking-[0.45em] text-center text-[#131b2e] placeholder:text-slate-400 placeholder:tracking-[0.45em] focus:bg-white focus:border-[#131b2e] focus:ring-2 focus:ring-[#131b2e]/15 outline-none transition-all duration-200 tabular-nums">
+                    @error('otp')
+                        <p class="mt-1.5 text-xs font-medium text-[#bb0112]">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <button type="submit"
-                        class="w-full h-11 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
-                    <span class="material-symbols-outlined text-[18px]">verified</span>
-                    <span>Verifikasi &amp; Masuk Dashboard</span>
+                        class="w-full min-h-[44px] inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#9e010f] shadow-sm shadow-[#bb0112]/25 hover:shadow-md hover:shadow-[#bb0112]/35 active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                    Verifikasi &amp; Masuk Dashboard
                 </button>
             </form>
 
@@ -107,18 +108,18 @@
                 @if(Route::has('admin.mfa.resend'))
                     <form action="{{ route('admin.mfa.resend') }}" method="POST">
                         @csrf
-                        <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#131b2e] hover:text-[#bb0112] active:scale-[0.98] transition-all">
-                            <span class="material-symbols-outlined text-[16px]">refresh</span>
-                            <span>Kirim Ulang Kode OTP</span>
+                        <button type="submit"
+                                class="min-h-[44px] inline-flex items-center px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#131b2e] hover:text-[#bb0112] hover:underline underline-offset-4 active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
+                            Kirim Ulang Kode OTP
                         </button>
                     </form>
                 @endif
 
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#bb0112] active:scale-[0.98] transition-all">
-                        <span class="material-symbols-outlined text-[16px]">logout</span>
-                        <span>Keluar dari Sesi</span>
+                    <button type="submit"
+                            class="min-h-[44px] inline-flex items-center px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#bb0112] hover:underline underline-offset-4 active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
+                        Keluar dari Sesi
                     </button>
                 </form>
             </div>

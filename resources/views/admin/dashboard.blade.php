@@ -6,100 +6,108 @@
 @section('content')
     <div class="flex flex-col gap-6">
         <!-- 4 KPI Cards -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-            <div data-reveal data-delay="100" class="bg-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-3 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg">
+        <section aria-label="Statistik Pengaduan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div data-reveal data-delay="100" class="bg-white rounded-xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col gap-3 transition-all duration-200 ease-out hover:border-slate-300 hover:shadow-md">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pengaduan</span>
-                    <div class="w-9 h-9 rounded-lg bg-slate-100 text-navy flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">folder_open</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Total Pengaduan</span>
+                    <div class="w-9 h-9 rounded-lg bg-slate-100 border border-[#e2e8f0] text-[#131b2e] flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
                     </div>
                 </div>
-                <div class="flex items-baseline justify-between">
-                    <span class="font-display font-bold text-3xl text-navy tabular-nums">{{ $stats['total'] }}</span>
-                    <span class="text-xs text-slate-500">Semua Laporan</span>
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-display font-bold text-3xl text-[#131b2e] tabular-nums">{{ $stats['total'] }}</span>
+                    <span class="text-xs font-medium text-slate-600">Semua Laporan</span>
                 </div>
             </div>
 
-            <div data-reveal data-delay="200" class="bg-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-3 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg">
+            <div data-reveal data-delay="200" class="bg-white rounded-xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col gap-3 transition-all duration-200 ease-out hover:border-slate-300 hover:shadow-md">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Menunggu Verifikasi</span>
-                    <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">schedule</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Menunggu Verifikasi</span>
+                    <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
                     </div>
                 </div>
-                <div class="flex items-baseline justify-between">
-                    <span class="font-display font-bold text-3xl text-navy tabular-nums">{{ $stats['pending'] }}</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        Pending
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-display font-bold text-3xl text-[#131b2e] tabular-nums">{{ $stats['pending'] }}</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" aria-hidden="true"></span>
+                        <span>Menunggu</span>
                     </span>
                 </div>
             </div>
 
-            <div data-reveal data-delay="300" class="bg-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-3 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg">
+            <div data-reveal data-delay="300" class="bg-white rounded-xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col gap-3 transition-all duration-200 ease-out hover:border-slate-300 hover:shadow-md">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sedang Diproses</span>
-                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">sync</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Sedang Diproses</span>
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sync</span>
                     </div>
                 </div>
-                <div class="flex items-baseline justify-between">
-                    <span class="font-display font-bold text-3xl text-navy tabular-nums">{{ $stats['diproses'] }}</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
-                        Investigasi
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-display font-bold text-3xl text-[#131b2e] tabular-nums">{{ $stats['diproses'] }}</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" aria-hidden="true"></span>
+                        <span>Diproses</span>
                     </span>
                 </div>
             </div>
 
-            <div data-reveal data-delay="300" class="bg-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-3 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg">
+            <div data-reveal data-delay="300" class="bg-white rounded-xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col gap-3 transition-all duration-200 ease-out hover:border-slate-300 hover:shadow-md">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selesai Ditangani</span>
-                    <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[20px]">verified</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Selesai Ditangani</span>
+                    <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
                     </div>
                 </div>
-                <div class="flex items-baseline justify-between">
-                    <span class="font-display font-bold text-3xl text-navy tabular-nums">{{ $stats['selesai'] }}</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">Selesai</span>
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-display font-bold text-3xl text-[#131b2e] tabular-nums">{{ $stats['selesai'] }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">Selesai</span>
                 </div>
             </div>
         </section>
 
         <!-- Main Workspace: Table (8 cols) + Sticky Verification Drawer (4 cols) -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- Data Table Card -->
-            <section data-reveal class="xl:col-span-8 bg-white rounded-xl border border-border-subtle shadow-sm overflow-hidden">
+            <section data-reveal aria-label="Daftar Pengaduan Masuk" class="lg:col-span-8 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
                 <!-- Filter Toolbar -->
-                <form action="{{ route('admin.dashboard') }}" method="GET" class="p-4 sm:p-5 border-b border-border-subtle flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <form action="{{ route('admin.dashboard') }}" method="GET" class="p-4 sm:p-5 border-b border-[#e2e8f0] flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="relative flex-1 min-w-0">
-                        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                        <label for="searchInput" class="sr-only">Cari kode tiket atau judul laporan</label>
+                        <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
                         <input
                             id="searchInput"
                             name="q"
                             value="{{ request('q') }}"
                             type="text"
                             placeholder="Cari kode tiket atau judul laporan..."
-                            class="w-full pl-9 pr-3 py-2 bg-surface border border-border-subtle rounded-lg text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#131b2e]/20 focus:border-[#131b2e] transition-all"
+                            class="w-full min-h-[44px] h-11 pl-10 pr-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] transition-all duration-200"
                         />
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="statusFilter" name="status" class="px-3 py-2 bg-surface border border-border-subtle rounded-lg text-sm text-navy focus:outline-none focus:ring-2 focus:ring-[#131b2e]/20 focus:border-[#131b2e]">
-                            <option value="all" @selected(request('status') === 'all' || !request('status'))>Semua Status</option>
-                            <option value="pending" @selected(request('status') === 'pending')>Pending</option>
-                            <option value="diproses" @selected(request('status') === 'diproses')>Diproses</option>
-                            <option value="selesai" @selected(request('status') === 'selesai')>Selesai</option>
-                            <option value="ditolak" @selected(request('status') === 'ditolak')>Ditolak</option>
-                        </select>
-                        <select id="categoryFilter" name="category" class="px-3 py-2 bg-surface border border-border-subtle rounded-lg text-sm text-navy focus:outline-none focus:ring-2 focus:ring-[#131b2e]/20 focus:border-[#131b2e] max-w-[200px]">
-                            <option value="all" @selected(request('category') === 'all' || !request('category'))>Semua Kategori</option>
-                            <option value="Kebebasan Berpendapat & Berkumpul" @selected(request('category') === 'Kebebasan Berpendapat & Berkumpul')>Kebebasan Berpendapat &amp; Berkumpul</option>
-                            <option value="Hak atas Rasa Aman & Tempat Tinggal" @selected(request('category') === 'Hak atas Rasa Aman & Tempat Tinggal')>Hak atas Rasa Aman &amp; Tempat Tinggal</option>
-                            <option value="Diskriminasi & Intoleransi" @selected(request('category') === 'Diskriminasi & Intoleransi')>Diskriminasi &amp; Intoleransi</option>
-                            <option value="Penyalahgunaan Wewenang" @selected(request('category') === 'Penyalahgunaan Wewenang')>Penyalahgunaan Wewenang</option>
-                            <option value="Hak Sipil & Politik" @selected(request('category') === 'Hak Sipil & Politik')>Hak Sipil &amp; Politik</option>
-                        </select>
-                        <button type="submit" class="px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold transition-colors">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div>
+                            <label for="statusFilter" class="sr-only">Filter Status</label>
+                            <select id="statusFilter" name="status" class="min-h-[44px] h-11 px-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] cursor-pointer transition-all duration-200">
+                                <option value="all" @selected(request('status') === 'all' || !request('status'))>Semua Status</option>
+                                <option value="pending" @selected(request('status') === 'pending')>Menunggu</option>
+                                <option value="diproses" @selected(request('status') === 'diproses')>Diproses</option>
+                                <option value="selesai" @selected(request('status') === 'selesai')>Selesai</option>
+                                <option value="ditolak" @selected(request('status') === 'ditolak')>Ditolak</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="categoryFilter" class="sr-only">Filter Kategori</label>
+                            <select id="categoryFilter" name="category" class="min-h-[44px] h-11 px-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] max-w-[210px] cursor-pointer transition-all duration-200">
+                                <option value="all" @selected(request('category') === 'all' || !request('category'))>Semua Kategori</option>
+                                <option value="Kebebasan Berpendapat & Berkumpul" @selected(request('category') === 'Kebebasan Berpendapat & Berkumpul')>Kebebasan Berpendapat &amp; Berkumpul</option>
+                                <option value="Hak atas Rasa Aman & Tempat Tinggal" @selected(request('category') === 'Hak atas Rasa Aman & Tempat Tinggal')>Hak atas Rasa Aman &amp; Tempat Tinggal</option>
+                                <option value="Diskriminasi & Intoleransi" @selected(request('category') === 'Diskriminasi & Intoleransi')>Diskriminasi &amp; Intoleransi</option>
+                                <option value="Penyalahgunaan Wewenang" @selected(request('category') === 'Penyalahgunaan Wewenang')>Penyalahgunaan Wewenang</option>
+                                <option value="Hak Sipil & Politik" @selected(request('category') === 'Hak Sipil & Politik')>Hak Sipil &amp; Politik</option>
+                            </select>
+                        </div>
+                        <button type="submit"
+                                class="min-h-[44px] h-11 inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#131b2e] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold shadow-2xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
                             Terapkan
                         </button>
                     </div>
@@ -109,53 +117,54 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-surface border-b border-border-subtle text-slate-500">
-                                <th class="py-3 px-5 text-xs font-semibold uppercase tracking-wider">Kode Tiket</th>
-                                <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider">Tanggal</th>
-                                <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider">Pelapor</th>
-                                <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider">Judul &amp; Kategori</th>
-                                <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider">Status</th>
-                                <th class="py-3 px-5 text-xs font-semibold uppercase tracking-wider text-right">Aksi</th>
+                            <tr class="bg-[#f8fafc] border-b border-[#e2e8f0] text-slate-600">
+                                <th class="py-3.5 px-5 text-xs font-semibold uppercase tracking-wider">Kode Tiket</th>
+                                <th class="py-3.5 px-4 text-xs font-semibold uppercase tracking-wider">Tanggal</th>
+                                <th class="py-3.5 px-4 text-xs font-semibold uppercase tracking-wider">Pelapor</th>
+                                <th class="py-3.5 px-4 text-xs font-semibold uppercase tracking-wider">Judul &amp; Kategori</th>
+                                <th class="py-3.5 px-4 text-xs font-semibold uppercase tracking-wider">Status</th>
+                                <th class="py-3.5 px-5 text-xs font-semibold uppercase tracking-wider text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="reportTableBody" class="divide-y divide-border-subtle">
+                        <tbody id="reportTableBody" class="divide-y divide-[#e2e8f0]">
                             @forelse($reports as $report)
                                 @php
                                     $badgeMap = [
-                                        'pending' => ['label' => 'Pending', 'class' => 'bg-amber-50 text-amber-700 border-amber-200', 'dot' => 'bg-amber-500 animate-pulse'],
-                                        'diproses' => ['label' => 'Diproses', 'class' => 'bg-blue-50 text-blue-700 border-blue-200', 'dot' => 'bg-blue-600 animate-pulse'],
-                                        'selesai' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-600'],
-                                        'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-rose-50 text-rose-700 border-rose-200', 'dot' => 'bg-rose-600'],
+                                        'pending' => ['label' => 'Menunggu', 'class' => 'bg-amber-50 text-amber-800 border-amber-200', 'dot' => 'bg-amber-500 animate-pulse'],
+                                        'diproses' => ['label' => 'Diproses', 'class' => 'bg-blue-50 text-blue-800 border-blue-200', 'dot' => 'bg-blue-600 animate-pulse'],
+                                        'selesai' => ['label' => 'Selesai', 'class' => 'bg-emerald-50 text-emerald-800 border-emerald-200', 'dot' => 'bg-emerald-600'],
+                                        'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-rose-50 text-rose-800 border-rose-200', 'dot' => 'bg-rose-600'],
                                     ];
                                     $badge = $badgeMap[$report->status] ?? ['label' => ucfirst($report->status), 'class' => 'bg-slate-100 text-slate-700 border-slate-200', 'dot' => 'bg-slate-500'];
                                 @endphp
                                 <tr
                                     id="report-row-{{ $report->id }}"
-                                    class="report-row transition-colors hover:bg-slate-50 {{ $loop->first ? 'bg-blue-50/70 ring-1 ring-inset ring-navy/20' : '' }}"
+                                    class="report-row transition-colors duration-200 hover:bg-slate-50 {{ $loop->first ? 'bg-slate-50/90 ring-1 ring-inset ring-[#131b2e]/15' : '' }}"
                                     data-id="{{ $report->id }}"
                                     data-ticket="{{ $report->ticket_code }}"
                                     data-status="{{ $report->status }}"
                                     data-category="{{ $report->category }}"
                                     data-title="{{ $report->title }}"
                                 >
-                                    <td class="py-4 px-5 font-mono text-sm font-bold text-navy whitespace-nowrap">
-                                        <a href="{{ route('reports.show', $report->id) }}" class="hover:text-crimson hover:underline">
+                                    <td class="py-4 px-5 font-mono text-sm font-bold text-[#131b2e] whitespace-nowrap">
+                                        <a href="{{ route('reports.show', $report->id) }}"
+                                           class="hover:text-[#bb0112] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
                                             #{{ $report->ticket_code }}
                                         </a>
                                     </td>
-                                    <td class="py-4 px-4 text-xs text-slate-500 whitespace-nowrap">
+                                    <td class="py-4 px-4 text-xs font-medium text-slate-600 whitespace-nowrap">
                                         {{ $report->created_at?->translatedFormat('d M Y') }}
                                     </td>
-                                    <td class="py-4 px-4 text-sm text-navy whitespace-nowrap">
+                                    <td class="py-4 px-4 text-sm font-medium text-[#131b2e] whitespace-nowrap">
                                         {{ $report->user->name ?? 'Warga' }}
                                     </td>
                                     <td class="py-4 px-4 max-w-xs">
-                                        <p class="text-sm font-semibold text-navy truncate">{{ $report->title }}</p>
-                                        <p class="text-xs text-slate-500 truncate">{{ $report->category }}</p>
+                                        <p class="text-sm font-semibold text-[#131b2e] truncate">{{ $report->title }}</p>
+                                        <p class="text-xs text-slate-600 truncate mt-0.5">{{ $report->category }}</p>
                                     </td>
                                     <td class="py-4 px-4 whitespace-nowrap">
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold {{ $badge['class'] }}">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}"></span>
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $badge['dot'] }}" aria-hidden="true"></span>
                                             <span>{{ $badge['label'] }}</span>
                                         </span>
                                     </td>
@@ -163,7 +172,7 @@
                                         <button
                                             type="button"
                                             onclick="selectTicket({{ $report->id }}, @js($report->ticket_code), @js($report->status), @js($report->title))"
-                                            class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold transition-colors"
+                                            class="row-action-btn min-h-[40px] inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold border active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $loop->first ? 'bg-[#131b2e] text-white border-[#131b2e]' : 'text-[#131b2e] bg-white border-slate-300 hover:bg-[#131b2e] hover:text-white hover:border-[#131b2e]' }}"
                                         >
                                             Tinjau &amp; Verifikasi
                                         </button>
@@ -171,7 +180,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="py-10 px-6 text-center text-sm text-slate-500">
+                                    <td colspan="6" class="py-12 px-6 text-center text-sm text-slate-600">
                                         Tidak ada laporan pengaduan yang sesuai dengan filter.
                                     </td>
                                 </tr>
@@ -185,52 +194,64 @@
             @php
                 $firstReport = $reports->first();
             @endphp
-            <aside data-reveal data-delay="100" class="xl:col-span-4 xl:sticky xl:top-24 bg-white rounded-xl border border-border-subtle shadow-sm p-6 flex flex-col gap-5">
-                <div class="flex items-start justify-between gap-2 pb-4 border-b border-border-subtle">
-                    <div>
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-crimson">Tindakan Verifikator</span>
-                        <h2 id="previewTitle" class="font-display font-bold text-base text-navy mt-0.5">
+            <aside data-reveal data-delay="100" aria-label="Panel Verifikasi Cepat" class="lg:col-span-4 lg:sticky lg:top-6 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm p-6 flex flex-col gap-5">
+                <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bb0112]">Tindakan Verifikator</span>
+                        <h2 id="previewTitle" class="font-display font-bold text-base text-[#131b2e] mt-1 leading-snug">
                             {{ $firstReport ? 'Verifikasi Cepat — #' . $firstReport->ticket_code : 'Pilih Laporan' }}
                         </h2>
                     </div>
-                    <span class="material-symbols-outlined text-slate-400 text-[22px]">fact_check</span>
+                    <span class="w-9 h-9 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-[#131b2e] flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+                    </span>
                 </div>
 
-                <div class="p-3.5 rounded-lg bg-surface border border-border-subtle">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Ringkasan Kasus</span>
-                    <p id="previewSummary" class="text-sm font-medium text-navy mt-1">
+                <div class="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-600 block">Ringkasan Kasus</span>
+                    <p id="previewSummary" class="text-sm font-semibold text-[#131b2e] mt-1.5 leading-snug">
                         {{ $firstReport ? $firstReport->title : 'Klik tombol "Tinjau & Verifikasi" pada salah satu baris laporan.' }}
                     </p>
+                    <div id="previewDetailWrapper" class="mt-3 pt-3 border-t border-slate-200/80 {{ $firstReport ? '' : 'hidden' }}">
+                        <a id="previewDetailLink"
+                        href="{{ $firstReport ? route('reports.show', $firstReport->id) : '#' }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center text-xs font-semibold text-[#bb0112] hover:text-[#9e010f] underline underline-offset-4 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] rounded">
+                            Lihat Detail Kronologi &amp; Bukti Lengkap
+                        </a>
+                    </div>
                 </div>
 
                 <form
                     id="verificationForm"
                     action="{{ $firstReport ? '/admin/laporan/' . $firstReport->id : '#' }}"
                     method="POST"
-                    class="flex flex-col gap-4"
+                    class="flex flex-col gap-5"
                 >
                     @csrf
                     @method('PATCH')
 
-                    <div class="flex flex-col gap-1.5">
-                        <label for="statusSelect" class="text-sm font-semibold text-navy">Status Laporan</label>
-                        <select id="statusSelect" name="statusSelect" required class="w-full px-3.5 py-2.5 bg-surface border border-border-subtle rounded-lg text-sm text-navy focus:outline-none focus:ring-2 focus:ring-[#131b2e]/20 focus:border-[#131b2e]">
-                            <option value="pending" @selected(($firstReport?->status ?? '') === 'pending')>Pending</option>
+                    <div class="flex flex-col gap-2">
+                        <label for="statusSelect" class="text-sm font-semibold text-[#131b2e]">Status Laporan</label>
+                        <select id="statusSelect" name="statusSelect" required
+                                class="w-full min-h-[44px] h-11 px-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] cursor-pointer transition-all duration-200">
+                            <option value="pending" @selected(($firstReport?->status ?? '') === 'pending')>Menunggu</option>
                             <option value="diproses" @selected(($firstReport?->status ?? '') === 'diproses')>Diproses</option>
                             <option value="selesai" @selected(($firstReport?->status ?? '') === 'selesai')>Selesai</option>
                             <option value="ditolak" @selected(($firstReport?->status ?? '') === 'ditolak')>Ditolak</option>
                         </select>
                     </div>
 
-                    <div class="flex flex-col gap-1.5">
-                        <label for="followUpNotes" class="text-sm font-semibold text-navy">Catatan Tindak Lanjut</label>
+                    <div class="flex flex-col gap-2">
+                        <label for="followUpNotes" class="text-sm font-semibold text-[#131b2e]">Catatan Tindak Lanjut</label>
                         <textarea
                             id="followUpNotes"
                             name="followUpNotes"
                             rows="4"
                             required
                             placeholder="Tuliskan hasil verifikasi berkas, rekomendasi investigasi, atau alasan penolakan..."
-                            class="w-full px-3.5 py-2.5 bg-surface border border-border-subtle rounded-lg text-sm text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#131b2e]/20 focus:border-[#131b2e] resize-none"
+                            class="w-full px-3.5 py-3 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] resize-none leading-relaxed transition-all duration-200"
                         ></textarea>
                     </div>
 
@@ -238,10 +259,9 @@
                         id="saveStatusBtn"
                         type="submit"
                         {{ $firstReport ? '' : 'disabled' }}
-                        class="w-full py-2.5 px-4 rounded-lg bg-crimson hover:bg-crimson-dark text-white text-sm font-semibold shadow-sm hover:shadow active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
+                        class="w-full min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#9e010f] shadow-sm shadow-[#bb0112]/25 hover:shadow-md hover:shadow-[#bb0112]/35 active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2"
                     >
-                        <span class="material-symbols-outlined text-[18px]">save</span>
-                        <span>Simpan Perubahan Status</span>
+                        Simpan Perubahan Status
                     </button>
                 </form>
             </aside>
@@ -288,13 +308,32 @@
         document.getElementById('statusSelect').value = currentStatus;
         document.getElementById('saveStatusBtn').disabled = false;
 
-        // Highlight active row
+        // Reset all rows & row buttons to inactive state
         tableRows.forEach(row => {
-            row.classList.remove('bg-blue-50/70', 'ring-1', 'ring-inset', 'ring-navy/20');
+            row.classList.remove('bg-slate-50/90', 'ring-1', 'ring-inset', 'ring-[#131b2e]/15');
+            const btn = row.querySelector('.row-action-btn');
+            if (btn) {
+                btn.classList.remove('bg-[#131b2e]', 'text-white', 'border-[#131b2e]');
+                btn.classList.add('text-[#131b2e]', 'bg-white', 'border-slate-300');
+            }
         });
+
+        // Highlight active row & its action button
         const selectedRow = document.getElementById('report-row-' + reportId);
         if (selectedRow) {
-            selectedRow.classList.add('bg-blue-50/70', 'ring-1', 'ring-inset', 'ring-navy/20');
+            selectedRow.classList.add('bg-slate-50/90', 'ring-1', 'ring-inset', 'ring-[#131b2e]/15');
+            const activeBtn = selectedRow.querySelector('.row-action-btn');
+            if (activeBtn) {
+                activeBtn.classList.remove('text-[#131b2e]', 'bg-white', 'border-slate-300');
+                activeBtn.classList.add('bg-[#131b2e]', 'text-white', 'border-[#131b2e]');
+            }
+        }
+
+        const detailWrapper = document.getElementById('previewDetailWrapper');
+        const detailLink = document.getElementById('previewDetailLink');
+        if (detailWrapper && detailLink) {
+            detailLink.href = '/laporan/' + reportId;
+            detailWrapper.classList.remove('hidden');
         }
 
         document.getElementById('followUpNotes').focus();

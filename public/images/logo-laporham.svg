@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">LaporHAM</title>
+  <g id="symbol">
+    <path fill="#bb0112" d="M 32 32 C 32 23.16 39.16 16 48 16 H 208 C 216.84 16 224 23.16 224 32 V 80 H 208 L 192 64 V 48 H 64 V 64 L 48 80 H 32 Z"/>
+    <polygon fill="#bb0112" points="128,64 176,112 80,112"/>
+    <path fill="#131b2e" d="M 32 96 H 64 V 128 H 192 V 96 H 224 V 136 C 224 190 184 224 128 242 C 72 224 32 190 32 136 Z"/>
+  </g>
+</svg>

@@ -21,6 +21,10 @@ class ReportController extends Controller
 
     public function index(): View
     {
+        if (auth()->user()->role === 'admin') {
+        abort(403, 'Akses ditolak: Akun Admin Verifikator tidak memiliki halaman pengaduan warga.');
+        }
+
         $reports = Report::where('user_id', Auth::id())
             ->latest()
             ->get();
