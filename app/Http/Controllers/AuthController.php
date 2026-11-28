@@ -36,10 +36,10 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             if (Auth::user()->isAdmin()) {
-                return redirect()->intended(route('admin.dashboard'));
+                return redirect()->intended(route('home'));
             }
 
-            return redirect()->intended(route('reports.index'));
+            return redirect()->intended(route('home'));
         }
 
         return back()
@@ -81,7 +81,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()
-            ->route('reports.index')
+            ->route('home')
             ->with('success', 'Registrasi berhasil. Selamat datang di LaporHAM.');
     }
 
