@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'LaporHAM — Portal Pengaduan HAM & Aspirasi Demokrasi')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-laporham.svg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,9 +92,7 @@
 
             <!-- Brand Logo (Left) -->
             <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
-                <span class="w-9 h-9 rounded-full bg-[#131b2e] flex items-center justify-center text-white shadow-sm group-hover:bg-navy-light transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">balance</span>
-                </span>
+                <img src="{{ asset('images/logo-laporham.svg') }}" alt="LaporHAM" class="h-9 w-9 object-contain">
                 <span class="font-display font-extrabold text-lg tracking-tight text-[#131b2e]">
                     LAPORHAM<span class="text-[#bb0112]">.</span>
                 </span>
@@ -287,9 +286,7 @@
     <footer class="bg-[#131b2e] text-slate-300 border-t border-slate-800 mt-auto">
         <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white">
-                    <span class="material-symbols-outlined text-[18px]">balance</span>
-                </span>
+                <img src="{{ asset('images/logo-laporham.svg') }}" alt="LaporHAM" class="h-9 w-9 object-contain">
                 <div>
                     <p class="font-display font-bold text-white text-sm tracking-wide">
                         LAPORHAM<span class="text-[#bb0112]">.</span>
