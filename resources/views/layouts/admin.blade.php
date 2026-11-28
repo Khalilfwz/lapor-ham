@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard Verifikator HAM — LaporHAM')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-laporham.svg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +81,17 @@
         .hover-lift:hover {
             transform: translateY(-4px);
         }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-float-slow,
+            .animate-pulse {
+                animation: none !important;
+            }
+            [data-reveal] {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -91,27 +103,27 @@
     <div class="min-h-screen flex">
         <!-- Fixed Left Sidebar -->
         <aside id="admin-sidebar"
-               class="fixed inset-y-0 left-0 z-50 w-68 bg-[#131b2e] text-white flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out"
+               class="fixed inset-y-0 left-0 z-50 bg-[#131b2e] text-white flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out"
                style="width: 17rem;">
 
             <!-- Sidebar Brand -->
             <div class="h-20 px-6 flex items-center justify-between border-b border-white/10 shrink-0">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <span class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-[#bb0112] transition-colors">
-                        <span class="material-symbols-outlined text-[20px]">balance</span>
+                <a href="{{ route('home') }}" class="flex items-center gap-3 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-white/20 shrink-0 transition-transform duration-200 group-hover:scale-105">
+                        <img src="{{ asset('images/logo-laporham.svg') }}" alt="LaporHAM" class="w-full h-full object-contain">
                     </span>
                     <div>
                         <span class="font-display font-extrabold text-base tracking-tight text-white block leading-none">
                             LAPORHAM<span class="text-[#bb0112]">.</span>
                         </span>
-                        <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                        <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-300 mt-1 block">
                             Verifikator HAM
                         </span>
                     </div>
                 </a>
 
-                <button type="button" id="admin-sidebar-close" class="lg:hidden text-slate-400 hover:text-white p-1 rounded-lg">
-                    <span class="material-symbols-outlined text-[22px]">close</span>
+                <button type="button" id="admin-sidebar-close" class="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-300 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Tutup Sidebar Admin">
+                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
                 </button>
             </div>
 
@@ -122,14 +134,14 @@
                 </p>
 
                 <a href="{{ route('admin.dashboard') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 {{ request()->routeIs('admin.dashboard') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
-                    <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] {{ request()->routeIs('admin.dashboard') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
                     <span>Dashboard Laporan</span>
                 </a>
 
                 <a href="{{ route('admin.security-logs') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 {{ request()->routeIs('admin.security-logs') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
-                    <span class="material-symbols-outlined text-[20px]">security</span>
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] {{ request()->routeIs('admin.security-logs') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">security</span>
                     <span>Log Keamanan (SIEM)</span>
                 </a>
 
@@ -140,14 +152,14 @@
                 </div>
 
                 <a href="{{ route('home') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5 transition-all duration-200">
-                    <span class="material-symbols-outlined text-[20px]">public</span>
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>
                     <span>Beranda Publik</span>
                 </a>
 
                 <a href="{{ route('profile.edit') }}"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 {{ request()->routeIs('profile.*') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
-                    <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] {{ request()->routeIs('profile.*') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
                     <span>Pengaturan Profil</span>
                 </a>
             </nav>
@@ -157,8 +169,8 @@
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit"
-                            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-[#bb0112] text-xs font-semibold text-white active:scale-[0.98] transition-all">
-                        <span class="material-symbols-outlined text-[18px]">logout</span>
+                            class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-[#bb0112] text-xs font-semibold text-white active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
                         <span>Keluar Sesi Verifikator</span>
                     </button>
                 </form>
@@ -172,15 +184,15 @@
             <header class="sticky top-0 z-30 h-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-6 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <button type="button" id="admin-sidebar-open"
-                            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-[#131b2e] hover:bg-slate-100 active:scale-[0.98] transition-all"
+                            class="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl border border-slate-200 text-[#131b2e] hover:bg-slate-100 active:scale-[0.98] transition-all cursor-pointer"
                             aria-label="Buka Sidebar Admin">
-                        <span class="material-symbols-outlined text-[22px]">menu</span>
+                        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
                     </button>
 
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                             <span>LaporHAM</span>
-                            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
                             <span class="text-[#bb0112]">@yield('breadcrumb', request()->routeIs('admin.security-logs') ? 'Audit & SIEM' : 'Admin Workspace')</span>
                         </div>
                         <h1 class="font-display text-lg md:text-xl font-bold text-[#131b2e] truncate">
@@ -191,20 +203,20 @@
 
                 <!-- Right Profile Pill & Quick Indicator -->
                 <div class="flex items-center gap-3 shrink-0">
-                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
                         <span>MFA Terverifikasi</span>
                     </span>
 
                     <a href="{{ route('profile.edit') }}"
                        title="Pengaturan Profil"
-                       class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition-all">
+                       class="min-h-[44px] inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
                         <span class="w-7 h-7 rounded-full bg-[#131b2e] text-white flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-[16px]">shield_person</span>
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shield_person</span>
                         </span>
                         <span class="hidden md:block text-left leading-tight pr-1">
                             <span class="block text-xs font-semibold text-[#131b2e] truncate max-w-[140px]">{{ auth()->user()->name }}</span>
-                            <span class="block text-[10px] uppercase tracking-wider text-slate-500">Admin Verifikator</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-600">Admin Verifikator</span>
                         </span>
                     </a>
                 </div>
@@ -215,28 +227,28 @@
                 <div class="px-6 pt-6">
                     @if(session('success'))
                         <div class="flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 shadow-sm mb-3">
-                            <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5">check_circle</span>
+                            <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5" aria-hidden="true">check_circle</span>
                             <div class="text-sm font-medium">{{ session('success') }}</div>
                         </div>
                     @endif
 
                     @if(session('status'))
                         <div class="flex items-start gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-sm mb-3">
-                            <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5">info</span>
+                            <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5" aria-hidden="true">info</span>
                             <div class="text-sm font-medium">{{ session('status') }}</div>
                         </div>
                     @endif
 
                     @if(session('error'))
                         <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm mb-3">
-                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5">error</span>
+                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5" aria-hidden="true">error</span>
                             <div class="text-sm font-medium">{{ session('error') }}</div>
                         </div>
                     @endif
 
                     @if($errors->any())
                         <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm">
-                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5">warning</span>
+                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5" aria-hidden="true">warning</span>
                             <div class="text-sm">
                                 <p class="font-semibold mb-1">Periksa kembali data yang dimasukkan:</p>
                                 <ul class="list-disc list-inside space-y-0.5 text-red-800">

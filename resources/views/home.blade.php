@@ -1,4 +1,3 @@
-{{-- File: resources/views/home.blade.php --}}
 @extends('layouts.app')
 
 @section('title', 'LaporHAM — Portal Pengaduan HAM & Aspirasi Demokrasi')
