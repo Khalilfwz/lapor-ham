@@ -11,35 +11,33 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // 1. Seed Admin Account
         $admin = User::create([
             'name' => 'Admin Verifikator HAM',
             'email' => 'admin@laporham.id',
-            'password' => Hash::make('password123'),
+            'phone' => '08110000148',
+            'password' => Hash::make('AdminHam#2026'),
             'role' => 'admin',
         ]);
 
-        // 2. Seed Citizen Accounts (for IDOR cross-account testing)
         $warga1 = User::create([
             'name' => 'Budi Santoso',
             'email' => 'warga1@laporham.id',
-            'password' => Hash::make('password123'),
+            'phone' => '081234567890',
+            'password' => Hash::make('WargaHam#2026'),
             'role' => 'warga',
         ]);
 
         $warga2 = User::create([
             'name' => 'Siti Aminah',
             'email' => 'warga2@laporham.id',
-            'password' => Hash::make('password123'),
+            'phone' => '081398765432',
+            'password' => Hash::make('WargaHam#2026'),
             'role' => 'warga',
         ]);
 
-        // 3. Seed Sample Report 1 (Belonging to Budi Santoso)
+        // Stored via Eloquent so reporter_nik and reporter_phone are encrypted at rest
         $report1 = Report::create([
             'user_id' => $warga1->id,
             'ticket_code' => 'LHM-2026-001',
@@ -49,7 +47,7 @@ class DatabaseSeeder extends Seeder
             'category' => 'Kebebasan Berpendapat & Berkumpul',
             'incident_date' => '2026-10-14',
             'incident_location' => 'Depan Gedung DPRD DKI Jakarta, Jakarta Pusat',
-            'description' => 'Forum diskusi terbuka mengenai keterbukaan informasi publik dan demokrasi lokal dibubarkan tanpa surat perintah resmi pada pukul 15.30 WIB, disertai penyitaan pengeras suara dan intimidasi verbal terhadap peserta.',
+            'description' => 'Forum diskusi terbuka mengenai keterbukaan informasi publik dan demokrasi lokal dibubarkan tanpa surat perintah resmi pada pukul 15.30 WIB.',
             'evidence_path' => null,
             'status' => 'diproses',
         ]);
@@ -68,7 +66,6 @@ class DatabaseSeeder extends Seeder
             'admin_note' => 'Berkas pengaduan telah diverifikasi awal dan sedang ditelaah oleh Tim Pemantauan Hak Sipil.',
         ]);
 
-        // 4. Seed Sample Report 2 (Confidential report belonging to Siti Aminah)
         $report2 = Report::create([
             'user_id' => $warga2->id,
             'ticket_code' => 'LHM-2026-002',
@@ -78,7 +75,7 @@ class DatabaseSeeder extends Seeder
             'category' => 'Hak atas Rasa Aman & Tempat Tinggal',
             'incident_date' => '2026-11-02',
             'incident_location' => 'Kampung Sawah RT 04/RW 02, Sukmajaya, Depok',
-            'description' => 'Pelapor merupakan saksi kunci sengketa lahan warga yang mengalami penguntitan dan ancaman langsung terhadap keselamatan keluarga pada malam hari. Pelapor memohon perlindungan penuh atas data pribadi NIK dan nomor kontak aktif.',
+            'description' => 'Pelapor merupakan saksi kunci sengketa lahan warga yang mengalami penguntitan dan ancaman langsung terhadap keselamatan keluarga pada malam hari.',
             'evidence_path' => null,
             'status' => 'pending',
         ]);
@@ -90,12 +87,12 @@ class DatabaseSeeder extends Seeder
             'admin_note' => 'Laporan rahasia diterima sistem dan menunggu peninjauan prioritas oleh Admin Verifikator HAM.',
         ]);
 
-        // 5. Initial Security Audit Log Entry
         SecurityLog::create([
             'user_id' => $admin->id,
             'event_type' => 'SYSTEM_SEEDED',
             'ip_address' => '127.0.0.1',
-            'description' => 'Initial LaporHAM database seeded with admin, citizen test accounts, and sample reports.',
+            'description' => 'Database seeded with encrypted PII reports and hardened baseline accounts.',
+            'created_at' => now(),
         ]);
     }
 }

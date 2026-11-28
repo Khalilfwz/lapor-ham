@@ -4,18 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use App\Models\ReportHistory;
+use App\Services\SecurityLogger;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
-    /**
-     * Display all reports submitted by the authenticated citizen.
-     */
+    use AuthorizesRequests;
+
     public function index(): View
     {
         $reports = Report::where('user_id', Auth::id())
@@ -25,47 +28,57 @@ class ReportController extends Controller
         return view('reports.index', compact('reports'));
     }
 
-    /**
-     * Show the human rights violation report submission form.
-     */
     public function create(): View
     {
+        if (\Illuminate\Support\Facades\Auth::user()?->role === 'admin') {
+            abort(403, 'Akun Verifikator HAM tidak diperkenankan membuat pengaduan (Separation of Duties).');
+        }
+
         return view('reports.create');
     }
 
-    /**
-     * Store a newly submitted report.
-     *
-     * [v1 Intentional A04]: Saves reporter_nik and reporter_phone in plaintext.
-     * [v1 Intentional A06]: No rate limiting on submissions (allows spam flooding).
-     * [v1 Intentional A08]: Unrestricted file upload into public/uploads/evidence using original client filename.
-     */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        if (\Illuminate\Support\Facades\Auth::user()?->role === 'admin') {
+            abort(403, 'Akun Verifikator HAM tidak diperkenankan membuat pengaduan (Separation of Duties).');
+        }
+
+        $validator = Validator::make($request->all(), [
             'nik' => ['required', 'string', 'max:32'],
             'phone' => ['required', 'string', 'max:32'],
             'caseTitle' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:100'],
             'eventDate' => ['required', 'date'],
             'location' => ['required', 'string', 'max:255'],
-            'chronology' => ['required', 'string'],
-            'evidence' => ['nullable', 'file'],
+            'chronology' => ['required', 'string', 'max:3000'],
+            'evidence' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
         ]);
 
+        if ($validator->fails()) {
+            if ($validator->errors()->has('evidence') && $request->hasFile('evidence')) {
+                $badFile = $request->file('evidence');
+                SecurityLogger::log(
+                    'MALICIOUS_UPLOAD_BLOCKED',
+                    'Unggahan berkas ditolak: ' . $badFile->getClientOriginalName() . ' (MIME: ' . ($badFile->getMimeType() ?? 'unknown') . ').',
+                    Auth::id(),
+                    Auth::user()?->email,
+                    $request->ip()
+                );
+            }
+
+            return back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $validated = $validator->validated();
         $evidencePath = null;
 
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
-            $uploadDirectory = public_path('uploads/evidence');
-
-            if (! File::isDirectory($uploadDirectory)) {
-                File::makeDirectory($uploadDirectory, 0755, true);
-            }
-
-            $originalName = $file->getClientOriginalName();
-            $file->move($uploadDirectory, $originalName);
-            $evidencePath = 'uploads/evidence/' . $originalName;
+            $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension());
+            $safeFilename = Str::uuid()->toString() . '.' . $extension;
+            $evidencePath = Storage::disk('local')->putFileAs('private/evidence', $file, $safeFilename);
         }
 
         $ticketCode = 'LHM-2026-' . str_pad((string) (Report::count() + 1), 3, '0', STR_PAD_LEFT);
@@ -96,38 +109,45 @@ class ReportController extends Controller
             ->with('success', "Laporan berhasil dikirim dengan nomor tiket {$report->ticket_code}.");
     }
 
-    /**
-     * Display the detail view of a report.
-     *
-     * [v1 Intentional A01]: IDOR — missing ownership or admin role authorization check.
-     * [v1 Intentional A10]: No numeric validation on $id, allowing raw PostgreSQL syntax error exposure.
-     */
-    public function show($id): View
+    public function show(Request $request, int $id): View
     {
         $report = Report::with(['user', 'histories.admin'])->findOrFail($id);
+
+        if ($request->user()->cannot('view', $report)) {
+            SecurityLogger::log(
+                'UNAUTHORIZED_ACCESS_403',
+                "Percobaan akses IDOR ke detail laporan #{$report->ticket_code} (ID: {$report->id}).",
+                $request->user()->id,
+                $request->user()->email,
+                $request->ip()
+            );
+        }
+
+        $this->authorize('view', $report);
 
         return view('reports.show', compact('report'));
     }
 
-    /**
-     * Download the uploaded evidence file for a report.
-     *
-     * [v1 Intentional A01]: IDOR — missing ownership or admin role authorization check.
-     */
-    public function downloadEvidence($id): BinaryFileResponse
+    public function downloadEvidence(Request $request, int $id): StreamedResponse
     {
         $report = Report::findOrFail($id);
 
-        if (! $report->evidence_path) {
-            abort(404, 'Bukti lampiran tidak tersedia.');
+        if ($request->user()->cannot('downloadEvidence', $report)) {
+            SecurityLogger::log(
+                'UNAUTHORIZED_ACCESS_403',
+                "Percobaan unduh tidak sah bukti laporan #{$report->ticket_code} (ID: {$report->id}).",
+                $request->user()->id,
+                $request->user()->email,
+                $request->ip()
+            );
         }
 
-        $fullPath = public_path($report->evidence_path);
+        $this->authorize('downloadEvidence', $report);
 
-        if (! File::exists($fullPath)) {
-            abort(404, 'File bukti tidak ditemukan di server.');
+        if (! $report->evidence_path || ! Storage::disk('local')->exists($report->evidence_path)) {
+            abort(404, 'Bukti lampiran tidak ditemukan.');
         }
 
-        return response()->download($fullPath);
+        return Storage::disk('local')->download($report->evidence_path);
     }
 }

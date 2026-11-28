@@ -1,0 +1,9 @@
+=== COMPOSER AUDIT ===
+No security vulnerability advisories found.
+
+=== NPM AUDIT ===
+npm error code ENOLOCK
+npm error audit This command requires an existing lockfile.
+npm error audit Try creating one first with: npm i --package-lock-only
+npm error audit Original error: loadVirtual requires existing shrinkwrap file
+npm error A complete log of this run can be found in: /home/lifael/.npm/_logs/2026-11-28T04_40_03_890Z-debug-0.log

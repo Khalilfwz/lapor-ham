@@ -1,210 +1,300 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@yield('title', 'LaporHAM Admin — Panel Verifikator HAM')</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Dashboard Verifikator HAM — LaporHAM')</title>
 
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
 
-    <!-- Google Material Symbols Outlined -->
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet" />
-
-    <!-- Tailwind CSS CDN & LaporHAM Civic Theme -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        'navy': '#131b2e',
+                        navy: '#131b2e',
                         'navy-light': '#1e293b',
-                        'crimson': '#bb0112',
+                        crimson: '#bb0112',
                         'crimson-dark': '#99000e',
-                        'surface': '#f8fafc',
+                        surface: '#f8fafc',
                         'border-subtle': '#e2e8f0',
                     },
                     fontFamily: {
-                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                    }
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                    },
                 }
             }
         };
     </script>
+
     <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f8fafc;
+            color: #131b2e;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
         .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             line-height: 1;
             vertical-align: middle;
+            user-select: none;
         }
-
-        /* Global Scroll-Reveal Motion System */
         [data-reveal] {
             opacity: 0;
             transform: translateY(18px);
             transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
             will-change: opacity, transform;
         }
-        [data-reveal].is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
         [data-reveal][data-delay="100"] { transition-delay: 100ms; }
         [data-reveal][data-delay="200"] { transition-delay: 200ms; }
         [data-reveal][data-delay="300"] { transition-delay: 300ms; }
-
-        @media (prefers-reduced-motion: reduce) {
-            [data-reveal] {
-                opacity: 1;
-                transform: none;
-                transition: none;
+        [data-reveal].is-revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @keyframes floatSlow {
+            0%, 100% {
+                transform: translateY(0px);
             }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        .animate-float-slow {
+            animation: floatSlow 5.5s ease-in-out infinite;
+        }
+        .hover-lift {
+            transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
         }
     </style>
     @stack('styles')
 </head>
-<body class="bg-surface text-slate-900 font-sans antialiased min-h-screen">
+<body class="min-h-screen bg-surface text-navy antialiased selection:bg-crimson/15 selection:text-crimson">
 
-    <!-- Fixed Left Admin Sidebar -->
-    <aside class="fixed left-0 top-0 h-full w-64 bg-navy text-white z-50 flex flex-col justify-between py-6 px-4 border-r border-slate-800">
-        <div class="flex flex-col gap-8">
-            <!-- Minimalist Brand -->
-            <a href="{{ route('home') }}" class="flex items-center gap-3 px-2 group">
-                <div class="w-9 h-9 rounded-full bg-navy-light border border-slate-700 flex items-center justify-center shrink-0 group-hover:border-slate-500 transition-colors">
-                    <span class="material-symbols-outlined text-white text-[19px]">balance</span>
-                </div>
-                <div class="flex flex-col">
-                    <span class="font-display font-extrabold text-base tracking-tight text-white leading-tight">
-                        LAPORHAM<span class="text-crimson">.</span>
+    <!-- Mobile Backdrop -->
+    <div id="admin-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"></div>
+
+    <div class="min-h-screen flex">
+        <!-- Fixed Left Sidebar -->
+        <aside id="admin-sidebar"
+               class="fixed inset-y-0 left-0 z-50 w-68 bg-[#131b2e] text-white flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out"
+               style="width: 17rem;">
+
+            <!-- Sidebar Brand -->
+            <div class="h-20 px-6 flex items-center justify-between border-b border-white/10 shrink-0">
+                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+                    <span class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:bg-[#bb0112] transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">balance</span>
                     </span>
-                    <span class="text-[11px] font-medium text-slate-400">Admin Verifikator</span>
-                </div>
-            </a>
+                    <div>
+                        <span class="font-display font-extrabold text-base tracking-tight text-white block leading-none">
+                            LAPORHAM<span class="text-[#bb0112]">.</span>
+                        </span>
+                        <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                            Verifikator HAM
+                        </span>
+                    </div>
+                </a>
+
+                <button type="button" id="admin-sidebar-close" class="lg:hidden text-slate-400 hover:text-white p-1 rounded-lg">
+                    <span class="material-symbols-outlined text-[22px]">close</span>
+                </button>
+            </div>
 
             <!-- Sidebar Navigation -->
-            <nav class="flex flex-col gap-1.5">
-                <span class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Verifikasi &amp; Audit</span>
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 {{ request()->routeIs('admin.dashboard') ? 'bg-crimson text-white shadow-sm' : 'text-slate-300 hover:bg-navy-light hover:text-white' }}">
-                    <span class="material-symbols-outlined text-[20px]">fact_check</span>
-                    <span>Dashboard &amp; Laporan</span>
-                </a>
-                <a href="{{ route('admin.security-logs') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 {{ request()->routeIs('admin.security-logs') ? 'bg-crimson text-white shadow-sm' : 'text-slate-300 hover:bg-navy-light hover:text-white' }}">
-                    <span class="material-symbols-outlined text-[20px]">security</span>
-                    <span>Log Aktivitas Keamanan</span>
+            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto" aria-label="Menu Admin">
+                <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                    Operasional Verifikasi
+                </p>
+
+                <a href="{{ route('admin.dashboard') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 {{ request()->routeIs('admin.dashboard') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
+                    <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                    <span>Dashboard Laporan</span>
                 </a>
 
-                <span class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-5 mb-1">Portal Publik</span>
-                <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-navy-light hover:text-white transition-all duration-200">
-                    <span class="material-symbols-outlined text-[20px]">folder_shared</span>
-                    <span>Laporan Warga</span>
+                <a href="{{ route('admin.security-logs') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 {{ request()->routeIs('admin.security-logs') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
+                    <span class="material-symbols-outlined text-[20px]">security</span>
+                    <span>Log Keamanan (SIEM)</span>
                 </a>
-                <a href="{{ route('home') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-navy-light hover:text-white transition-all duration-200">
+
+                <div class="pt-5 pb-2">
+                    <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                        Portal &amp; Akun
+                    </p>
+                </div>
+
+                <a href="{{ route('home') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5 transition-all duration-200">
                     <span class="material-symbols-outlined text-[20px]">public</span>
                     <span>Beranda Publik</span>
                 </a>
+
+                <a href="{{ route('profile.edit') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 {{ request()->routeIs('profile.*') ? 'bg-[#bb0112] text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
+                    <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
+                    <span>Pengaturan Profil</span>
+                </a>
             </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-white/10 shrink-0">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-[#bb0112] text-xs font-semibold text-white active:scale-[0.98] transition-all">
+                        <span class="material-symbols-outlined text-[18px]">logout</span>
+                        <span>Keluar Sesi Verifikator</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 flex flex-col min-w-0 lg:pl-[17rem]">
+
+            <!-- Crisp Frosted-Glass Sticky Top Header -->
+            <header class="sticky top-0 z-30 h-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-6 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <button type="button" id="admin-sidebar-open"
+                            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-[#131b2e] hover:bg-slate-100 active:scale-[0.98] transition-all"
+                            aria-label="Buka Sidebar Admin">
+                        <span class="material-symbols-outlined text-[22px]">menu</span>
+                    </button>
+
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            <span>LaporHAM</span>
+                            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                            <span class="text-[#bb0112]">@yield('breadcrumb', request()->routeIs('admin.security-logs') ? 'Audit & SIEM' : 'Admin Workspace')</span>
+                        </div>
+                        <h1 class="font-display text-lg md:text-xl font-bold text-[#131b2e] truncate">
+                            @yield('page-title', request()->routeIs('admin.security-logs') ? 'Log Keamanan & Aktivitas Sistem' : 'Dashboard Verifikator HAM')
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Right Profile Pill & Quick Indicator -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span>MFA Terverifikasi</span>
+                    </span>
+
+                    <a href="{{ route('profile.edit') }}"
+                       title="Pengaturan Profil"
+                       class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition-all">
+                        <span class="w-7 h-7 rounded-full bg-[#131b2e] text-white flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[16px]">shield_person</span>
+                        </span>
+                        <span class="hidden md:block text-left leading-tight pr-1">
+                            <span class="block text-xs font-semibold text-[#131b2e] truncate max-w-[140px]">{{ auth()->user()->name }}</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-500">Admin Verifikator</span>
+                        </span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Reusable Flash Alerts -->
+            @if(session('success') || session('status') || session('error') || $errors->any())
+                <div class="px-6 pt-6">
+                    @if(session('success'))
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 shadow-sm mb-3">
+                            <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5">check_circle</span>
+                            <div class="text-sm font-medium">{{ session('success') }}</div>
+                        </div>
+                    @endif
+
+                    @if(session('status'))
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-sm mb-3">
+                            <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5">info</span>
+                            <div class="text-sm font-medium">{{ session('status') }}</div>
+                        </div>
+                    @endif
+
+                    @if(session('error'))
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm mb-3">
+                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5">error</span>
+                            <div class="text-sm font-medium">{{ session('error') }}</div>
+                        </div>
+                    @endif
+
+                    @if($errors->any())
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm">
+                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5">warning</span>
+                            <div class="text-sm">
+                                <p class="font-semibold mb-1">Periksa kembali data yang dimasukkan:</p>
+                                <ul class="list-disc list-inside space-y-0.5 text-red-800">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            <!-- Page Body -->
+            <main class="flex-1 p-6">
+                @yield('content')
+            </main>
         </div>
-
-        <!-- Bottom User Profile & Logout -->
-        <div class="flex flex-col gap-3 pt-4 border-t border-slate-800">
-            <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-navy-light/80 border border-slate-700/60">
-                <div class="w-8 h-8 rounded-full bg-crimson text-white flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                </div>
-                <div class="flex flex-col min-w-0">
-                    <span class="text-xs font-semibold text-white truncate">{{ Auth::user()->name }}</span>
-                    <span class="text-[11px] text-slate-400 truncate">Role: {{ Auth::user()->role }}</span>
-                </div>
-            </div>
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-navy-light hover:text-white transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">logout</span>
-                    <span>Keluar</span>
-                </button>
-            </form>
-        </div>
-    </aside>
-
-    <!-- Main Workspace Shell -->
-    <div class="pl-64 min-h-screen flex flex-col">
-        <!-- Fixed Frosted-Glass Top Header Bar -->
-        <header class="sticky top-0 z-40 h-16 bg-white/85 backdrop-blur-md border-b border-slate-200/70 px-6 lg:px-8 flex items-center justify-between transition-all duration-300">
-            <div class="flex items-center gap-3">
-                <h1 class="font-display font-bold text-lg text-navy">@yield('page-title', 'Panel Verifikator LaporHAM')</h1>
-            </div>
-            <div class="flex items-center gap-4">
-                <span class="text-sm text-slate-500 hidden sm:inline">{{ now()->translatedFormat('l, d F Y') }}</span>
-                <div class="h-5 w-px bg-border-subtle hidden sm:block"></div>
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[18px]">person</span>
-                    </div>
-                    <span class="text-sm font-medium text-navy hidden md:inline">{{ Auth::user()->name }}</span>
-                </div>
-            </div>
-        </header>
-
-        <!-- Reusable Flash Alert Banner -->
-        @if(session('success') || $errors->any())
-            <div class="px-6 lg:px-8 pt-5">
-                @if(session('success'))
-                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-sm">
-                        <span class="material-symbols-outlined text-emerald-600 text-[20px] shrink-0 mt-0.5">check_circle</span>
-                        <div class="text-sm font-medium">{{ session('success') }}</div>
-                    </div>
-                @endif
-
-                @if($errors->any())
-                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm {{ session('success') ? 'mt-3' : '' }}">
-                        <span class="material-symbols-outlined text-rose-600 text-[20px] shrink-0 mt-0.5">error</span>
-                        <ul class="list-disc list-inside text-sm space-y-0.5 text-rose-800">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-            </div>
-        @endif
-
-        <!-- Workspace Body -->
-        <main class="flex-1 p-6 lg:p-8">
-            @yield('content')
-        </main>
     </div>
 
-    <!-- Global Motion Script -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const revealEls = document.querySelectorAll('[data-reveal]');
-            if (revealEls.length > 0) {
-                if ('IntersectionObserver' in window) {
-                    const revealObserver = new IntersectionObserver((entries, observer) => {
-                        entries.forEach(entry => {
-                            if (entry.isIntersecting) {
-                                entry.target.classList.add('is-visible');
-                                observer.unobserve(entry.target);
-                            }
-                        });
-                    }, {
-                        threshold: 0.08,
-                        rootMargin: '0px 0px -24px 0px'
-                    });
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('admin-sidebar-backdrop');
+            const openBtn = document.getElementById('admin-sidebar-open');
+            const closeBtn = document.getElementById('admin-sidebar-close');
 
-                    revealEls.forEach(el => revealObserver.observe(el));
-                } else {
-                    revealEls.forEach(el => el.classList.add('is-visible'));
-                }
+            const toggleSidebar = (open) => {
+                if (!sidebar || !backdrop) return;
+                sidebar.classList.toggle('-translate-x-full', !open);
+                backdrop.classList.toggle('hidden', !open);
+            };
+
+            if (openBtn) openBtn.addEventListener('click', () => toggleSidebar(true));
+            if (closeBtn) closeBtn.addEventListener('click', () => toggleSidebar(false));
+            if (backdrop) backdrop.addEventListener('click', () => toggleSidebar(false));
+
+            // Global [data-reveal] IntersectionObserver with data-delay support
+            const revealEls = document.querySelectorAll('[data-reveal]');
+            if ('IntersectionObserver' in window && revealEls.length > 0) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const delay = entry.target.dataset.delay;
+                            if (delay) {
+                                entry.target.style.transitionDelay = delay + 'ms';
+                            }
+                            entry.target.classList.add('is-revealed');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealEls.forEach((el) => observer.observe(el));
+            } else {
+                revealEls.forEach((el) => el.classList.add('is-revealed'));
             }
         });
     </script>
-
     @stack('scripts')
 </body>
 </html>

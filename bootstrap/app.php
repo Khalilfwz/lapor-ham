@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminMfaVerified;
+use App\Http\Middleware\EnsureAdminRole;
+use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Services\SecurityLogger;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -12,10 +17,27 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->append(SecurityHeadersMiddleware::class);
+
+        $middleware->alias([
+            'admin' => EnsureAdminRole::class,
+            'admin.mfa' => EnsureAdminMfaVerified::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            $retryAfter = (int) ($e->getHeaders()['Retry-After'] ?? 60);
+
+            SecurityLogger::log(
+                'RATE_LIMIT_EXCEEDED',
+                'Batas permintaan terlampaui (HTTP 429) pada rute: /' . ltrim($request->path(), '/'),
+                $request->user()?->id,
+                $request->user()?->email,
+                $request->ip()
+            );
+
+            return response()->view('errors.429', [
+                'retryAfter' => $retryAfter,
+            ], 429, $e->getHeaders());
+        });
     })->create();

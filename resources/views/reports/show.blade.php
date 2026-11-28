@@ -13,7 +13,6 @@
         $currentBadge = $statusBadges[$report->status] ?? ['label' => ucfirst($report->status), 'class' => 'bg-slate-100 text-slate-700 border-slate-200', 'dot' => 'bg-slate-500'];
     @endphp
 
-    <!-- Top Dossier Action Bar -->
     <section class="w-full bg-white border-b border-border-subtle">
         <div class="max-w-7xl mx-auto px-6 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4" data-reveal>
             <div class="flex flex-col gap-2">
@@ -57,14 +56,12 @@
         </div>
     </section>
 
-    <!-- Balanced 12-Column Dossier Grid -->
     <div class="max-w-7xl mx-auto px-6 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Left 8 Columns: Dossier, Chronology & Evidence -->
+            <!-- Left 8 Columns: Dossier, Safe Chronology & Evidence -->
             <div class="lg:col-span-8 flex flex-col gap-6" data-reveal data-delay="100">
                 <div class="bg-white rounded-2xl border border-border-subtle p-6 sm:p-8 shadow-sm flex flex-col gap-6">
-                    <!-- Category & Title -->
                     <div class="flex flex-col gap-3">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-100 border border-border-subtle text-navy text-xs font-semibold uppercase tracking-wider">
@@ -78,7 +75,6 @@
                         </h2>
                     </div>
 
-                    <!-- Incident Metadata Strip -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="p-3.5 rounded-xl bg-surface border border-border-subtle">
                             <span class="flex items-center gap-1 text-xs text-slate-500">
@@ -109,45 +105,37 @@
                         </div>
                     </div>
 
-                    <!-- Chronology (Intentionally unescaped in v1 for Stored XSS testing) -->
+                    <!-- Auto-escaped Chronology (Patched A05 Stored XSS) -->
                     <div class="pt-4 border-t border-border-subtle flex flex-col gap-3">
                         <h3 class="font-display font-bold text-base text-navy flex items-center gap-2">
                             <span class="material-symbols-outlined text-crimson text-[20px]">description</span>
                             <span>Kronologi Lengkap Kejadian</span>
                         </h3>
-                        <div class="p-5 rounded-xl bg-surface border border-border-subtle text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                            {!! $report->description !!}
-                        </div>
+                        <div class="p-5 rounded-xl bg-surface border border-border-subtle text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $report->description }}</div>
                     </div>
 
-                    <!-- Evidence Preview / Download Card -->
+                    <!-- Private Evidence Download Card -->
                     <div class="pt-4 border-t border-border-subtle flex flex-col gap-3">
                         <h3 class="font-display font-bold text-base text-navy flex items-center gap-2">
                             <span class="material-symbols-outlined text-crimson text-[20px]">folder_special</span>
-                            <span>Lampiran Bukti Pendukung</span>
+                            <span>Lampiran Bukti Pendukung (Penyimpanan Privat)</span>
                         </h3>
 
                         @if($report->evidence_path)
                             <div class="p-4 rounded-xl bg-surface border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md">
                                 <div class="flex items-center gap-3 min-w-0">
                                     <div class="w-11 h-11 rounded-lg bg-crimson text-white flex items-center justify-center shrink-0">
-                                        <span class="material-symbols-outlined text-[22px]">attach_file</span>
+                                        <span class="material-symbols-outlined text-[22px]">lock</span>
                                     </div>
                                     <div class="min-w-0">
                                         <p class="text-sm font-semibold text-navy truncate">{{ basename($report->evidence_path) }}</p>
-                                        <p class="text-xs text-slate-500 font-mono truncate">{{ $report->evidence_path }}</p>
+                                        <p class="text-xs text-slate-500">Berkas terproteksi kebijakan akses pemilik &amp; verifikator</p>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <a href="{{ route('reports.evidence', $report->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold transition-colors">
-                                        <span class="material-symbols-outlined text-[16px]">download</span>
-                                        <span>Unduh Bukti</span>
-                                    </a>
-                                    <a href="{{ asset($report->evidence_path) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-border-subtle hover:bg-slate-50 text-navy text-xs font-semibold transition-colors">
-                                        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-                                        <span>Buka</span>
-                                    </a>
-                                </div>
+                                <a href="{{ route('reports.evidence', $report->id) }}" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">download</span>
+                                    <span>Unduh Bukti Aman</span>
+                                </a>
                             </div>
                         @else
                             <div class="p-4 rounded-xl bg-surface border border-border-subtle flex items-center gap-2.5 text-sm text-slate-500">
@@ -159,16 +147,15 @@
                 </div>
             </div>
 
-            <!-- Right 4 Columns: Reporter Metadata & Vertical Status Timeline -->
+            <!-- Right 4 Columns: Reporter Metadata & Timeline -->
             <div class="lg:col-span-4 flex flex-col gap-6" data-reveal data-delay="200">
-                <!-- Reporter Metadata Card -->
                 <div class="bg-white rounded-2xl border border-border-subtle p-6 shadow-sm flex flex-col gap-4">
                     <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
                         <h3 class="font-display font-bold text-base text-navy flex items-center gap-2">
                             <span class="material-symbols-outlined text-crimson text-[20px]">verified_user</span>
                             <span>Identitas Pelapor</span>
                         </h3>
-                        <span class="px-2 py-0.5 rounded bg-slate-100 text-xs font-semibold text-slate-600">Tercatat</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">Terenkripsi</span>
                     </div>
 
                     <div class="flex flex-col gap-3 text-sm divide-y divide-border-subtle">
@@ -187,7 +174,6 @@
                     </div>
                 </div>
 
-                <!-- Vertical Status Timeline -->
                 <div class="bg-white rounded-2xl border border-border-subtle p-6 shadow-sm flex flex-col gap-4">
                     <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
                         <h3 class="font-display font-bold text-base text-navy flex items-center gap-2">

@@ -12,11 +12,6 @@ class Report extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * Note: reporter_nik is intentionally unencrypted in v1
-     * to demonstrate plaintext sensitive data exposure prior to v2 hardening.
-     *
      * @var list<string>
      */
     protected $fillable = [
@@ -34,7 +29,17 @@ class Report extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Prevent sensitive PII from leaking in JSON/array serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'reporter_nik',
+        'reporter_phone',
+    ];
+
+    /**
+     * Encrypt sensitive reporter PII at rest (A04:2025).
      *
      * @return array<string, string>
      */
@@ -42,20 +47,16 @@ class Report extends Model
     {
         return [
             'incident_date' => 'date',
+            'reporter_nik' => 'encrypted',
+            'reporter_phone' => 'encrypted',
         ];
     }
 
-    /**
-     * The citizen who submitted this report.
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Chronological verification and status history for this report.
-     */
     public function histories(): HasMany
     {
         return $this->hasMany(ReportHistory::class);

@@ -4,38 +4,37 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     /**
-     * Display the LaporHAM landing page and public ticket search results.
-     *
-     * [v1 Intentional A05]: Unparameterized raw PostgreSQL concatenation on ?q= search.
+     * Display landing page and safe parameterized ticket search (A05:2025).
      */
     public function index(Request $request): View
     {
         $searchResults = collect();
-        $query = $request->q;
-        $selectedCategory = $request->category;
+        $query = $request->input('q');
+        $selectedCategory = $request->input('category');
 
-        if ($request->filled('q')) {
-            $rawResults = DB::select(
-                "SELECT * FROM reports WHERE ticket_code ILIKE '%" . $request->q . "%' OR title ILIKE '%" . $request->q . "%'"
-            );
+        $hasSearch = $request->filled('q') || ($request->filled('category') && $selectedCategory !== 'all');
 
-            $searchResults = collect($rawResults);
+        if ($hasSearch) {
+            $reportsQuery = Report::query();
 
-            if ($request->filled('category') && $request->category !== 'all') {
-                $searchResults = $searchResults
-                    ->where('category', $request->category)
-                    ->values();
+            if ($request->filled('q')) {
+                $q = trim((string) $query);
+                $reportsQuery->where(function ($builder) use ($q) {
+                    $builder->where('ticket_code', 'ILIKE', '%' . $q . '%')
+                        ->orWhere('title', 'ILIKE', '%' . $q . '%');
+                });
             }
-        } elseif ($request->filled('category') && $request->category !== 'all') {
-            $searchResults = Report::where('category', $request->category)
-                ->latest()
-                ->get();
+
+            if ($request->filled('category') && $selectedCategory !== 'all') {
+                $reportsQuery->where('category', $selectedCategory);
+            }
+
+            $searchResults = $reportsQuery->latest()->get();
         }
 
         $stats = [

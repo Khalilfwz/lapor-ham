@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,17 +18,45 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.po
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Authenticated Routes
+// Forgot & Reset Password (Non-Enumerating)
+Route::get('/lupa-sandi', [AuthController::class, 'showForgotPassword'])->name('password.request');
+Route::post('/lupa-sandi', [AuthController::class, 'sendResetLink'])->name('password.email');
+Route::get('/reset-sandi/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])->name('password.update');
+
+// Authenticated Citizen & Profile Routes
 Route::middleware('auth')->group(function () {
-    // Citizen Reports
     Route::get('/laporan-saya', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/buat', [ReportController::class, 'create'])->name('reports.create');
-    Route::post('/laporan', [ReportController::class, 'store'])->name('reports.store');
-    Route::get('/laporan/{id}', [ReportController::class, 'show'])->name('reports.show');
-    Route::get('/laporan/{id}/bukti', [ReportController::class, 'downloadEvidence'])->name('reports.evidence');
+    Route::post('/laporan', [ReportController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('reports.store');
+    Route::get('/laporan/{id}', [ReportController::class, 'show'])
+        ->whereNumber('id')
+        ->name('reports.show');
+    Route::get('/laporan/{id}/bukti', [ReportController::class, 'downloadEvidence'])
+        ->whereNumber('id')
+        ->name('reports.evidence');
 
-    // Admin Dashboard & Audit Logs
+    // User Profile Management
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::delete('/profil', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Admin 2-Step MFA Verification Routes (requires auth + admin role)
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/mfa', [AdminController::class, 'showMfa'])->name('admin.mfa.show');
+    Route::post('/admin/mfa', [AdminController::class, 'verifyMfa'])->name('admin.mfa.verify');
+    Route::post('/admin/mfa/resend', [AdminController::class, 'resendMfa'])->name('admin.mfa.resend');
+});
+
+// Admin Protected Routes (requires auth + admin role + verified MFA)
+Route::middleware(['auth', 'admin', 'admin.mfa'])->group(function () {
     Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
-    Route::patch('/admin/laporan/{id}', [AdminController::class, 'updateStatus'])->name('admin.reports.update');
+    Route::patch('/admin/laporan/{id}', [AdminController::class, 'updateStatus'])
+        ->whereNumber('id')
+        ->name('admin.reports.update');
     Route::get('/admin/security-logs', [AdminController::class, 'securityLogs'])->name('admin.security-logs');
 });
