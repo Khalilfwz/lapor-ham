@@ -64,9 +64,10 @@ lapor-ham/
 
 ### Langkah Instalasi
 
-1. **Masuk ke Direktori Proyek & Install Dependensi**
+1. **Clone Repository 1. **Masuk ke Direktori Proyek & Install Dependensi** Install Dependensi**
    ```bash
-   cd ~/projects/lapor-ham
+   git clone https://github.com/Khalilfwz/lapor-ham.git lapor-ham
+   cd lapor-ham
    composer install
 
 ---
