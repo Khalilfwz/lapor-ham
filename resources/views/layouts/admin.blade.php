@@ -171,7 +171,7 @@
                     <button type="submit"
                             class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-[#bb0112] text-xs font-semibold text-white active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-                        <span>Keluar Sesi Verifikator</span>
+                        <span>Keluar</span>
                     </button>
                 </form>
             </div>

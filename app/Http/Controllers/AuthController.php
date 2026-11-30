@@ -7,6 +7,7 @@ use App\Services\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,6 +17,11 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    private const MAX_LOGIN_ATTEMPTS = 5;
+    private const BASE_DECAY_SECONDS = 60;
+    private const MAX_BACKOFF_EXPONENT = 5;
+    private const STRIKES_TTL_HOURS = 2;
+
     public function showLogin(): View
     {
         return view('auth.login');
@@ -28,34 +34,66 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $throttleKey = Str::transliterate(Str::lower($credentials['email']) . '|' . $request->ip());
+        $throttleKey = $this->loginThrottleKey($credentials['email'], (string) $request->ip());
+        $strikesKey = $throttleKey . ':strikes';
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_LOGIN_ATTEMPTS)) {
             $seconds = RateLimiter::availableIn($throttleKey);
+            $strikes = (int) Cache::get($strikesKey, 1);
+            $waitLabel = $this->formatLockoutDuration($seconds);
 
             $this->recordSecurityEvent(
                 'LOGIN_LOCKOUT',
-                "Percobaan login melebihi batas (5x) untuk email {$credentials['email']} ({$seconds} detik tersisa).",
+                "Percobaan login diblokir (lockout ke-{$strikes}) untuk email {$credentials['email']} ({$seconds} detik tersisa).",
                 $request,
                 null
             );
 
             return back()
                 ->withErrors([
-                    'email' => "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {$seconds} detik.",
+                    'email' => "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {$waitLabel}.",
                 ])
                 ->onlyInput('email');
         }
 
         if (!Auth::attempt($credentials, $request->boolean('remember'))) {
-            RateLimiter::hit($throttleKey, 60);
+            $attempts = RateLimiter::hit($throttleKey, self::BASE_DECAY_SECONDS);
 
             $this->recordSecurityEvent(
                 'LOGIN_FAILED',
-                "Percobaan login gagal untuk email: {$credentials['email']}",
+                "Percobaan login gagal (percobaan ke-{$attempts}/" . self::MAX_LOGIN_ATTEMPTS . ") untuk email: {$credentials['email']}",
                 $request,
                 null
             );
+
+            if ($attempts >= self::MAX_LOGIN_ATTEMPTS) {
+                $strikes = (int) Cache::get($strikesKey, 0);
+                $decaySeconds = self::BASE_DECAY_SECONDS * (2 ** min($strikes, self::MAX_BACKOFF_EXPONENT));
+                $nextStrikes = $strikes + 1;
+
+                Cache::put($strikesKey, $nextStrikes, now()->addHours(self::STRIKES_TTL_HOURS));
+
+                RateLimiter::clear($throttleKey);
+                for ($i = 0; $i < self::MAX_LOGIN_ATTEMPTS; $i++) {
+                    RateLimiter::hit($throttleKey, $decaySeconds);
+                }
+
+                $remainingSeconds = RateLimiter::availableIn($throttleKey);
+                $waitLabel = $this->formatLockoutDuration($remainingSeconds);
+
+                $this->recordSecurityEvent(
+                    'LOGIN_LOCKOUT',
+                    "Lockout ke-{$nextStrikes} dipicu untuk email {$credentials['email']} dengan durasi exponential backoff {$decaySeconds} detik ({$remainingSeconds} detik tersisa).",
+                    $request,
+                    null
+                );
+
+                return back()
+                    ->withErrors([
+                        'email' => "Terlalu banyak percobaan masuk. Akun dikunci sementara; silakan coba lagi dalam {$waitLabel}.",
+                    ])
+                    ->onlyInput('email');
+            }
 
             return back()
                 ->withErrors([
@@ -65,6 +103,8 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+        Cache::forget($strikesKey);
+
         $request->session()->regenerate();
         $request->session()->forget(['admin_mfa_verified', 'admin_mfa_code', 'mfa_simulation_code']);
 
@@ -234,6 +274,27 @@ class AuthController extends Controller
         return back()
             ->withInput($request->only('email'))
             ->withErrors(['email' => 'Token pengaturan ulang kata sandi tidak valid atau telah kedaluwarsa.']);
+    }
+
+    private function loginThrottleKey(string $email, string $ip): string
+    {
+        return Str::transliterate(Str::lower($email) . '|' . $ip);
+    }
+
+    private function formatLockoutDuration(int $seconds): string
+    {
+        $seconds = max(1, $seconds);
+
+        if ($seconds < 60) {
+            return "{$seconds} detik";
+        }
+
+        $minutes = intdiv($seconds, 60);
+        $remainingSeconds = $seconds % 60;
+
+        return $remainingSeconds > 0
+            ? "{$minutes} menit {$remainingSeconds} detik ({$seconds} detik)"
+            : "{$minutes} menit ({$seconds} detik)";
     }
 
     private function recordSecurityEvent(string $eventType, string $description, Request $request, ?int $userId = null): void

@@ -82,55 +82,59 @@
             </div>
             <a href="{{ route('reports.create') }}"
                class="min-h-[44px] inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#bb0112] border border-[#99010f] hover:bg-[#99000e] text-white text-sm font-semibold tracking-tight shadow-sm shadow-[#bb0112]/25 hover:shadow-md hover:shadow-[#bb0112]/30 active:scale-[0.98] transition-all duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                <span class="material-symbols-outlined text-[18px] mr-1.5">add_circle</span>Buat Pengaduan Baru
+                <span class="material-symbols-outlined text-[18px] mr-1.5" aria-hidden="true">add_circle</span>Buat Pengaduan Baru
             </a>
         </div>
     </section>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-7">
-        <!-- 4 KPI Summary Cards -->
+        <!-- 4 KPI Summary Cards (Deep Visual Icons) -->
         <section aria-label="Ringkasan Status Laporan" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Card 1: Total Laporan -->
             <div data-reveal data-delay="100"
-                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 hover:border-slate-300 hover:shadow-sm transition-all duration-200">
-                <div>
-                    <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Total Laporan</span>
+                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 shadow-sm hover:border-slate-300 hover:shadow-md transition-all duration-200">
+                <div class="min-w-0">
+                    <span class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Total Laporan</span>
                     <div class="font-display font-extrabold text-2xl sm:text-3xl text-[#131b2e] mt-1.5 tabular-nums">{{ $miniStats['total'] }}</div>
                 </div>
-                <div class="w-11 h-11 rounded-xl bg-slate-100 border border-[#e2e8f0] text-[#131b2e] flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">folder_open</span>
+                <div class="w-9 h-9 rounded-lg bg-[#f1f5f9] border border-[#e2e8f0] text-[#131b2e] shadow-sm ring-1 ring-inset ring-white/70 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px] text-[#131b2e]" aria-hidden="true">folder_managed</span>
                 </div>
             </div>
 
+            <!-- Card 2: Menunggu Verifikasi -->
             <div data-reveal data-delay="200"
-                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 hover:border-slate-300 hover:shadow-sm transition-all duration-200">
-                <div>
-                    <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Menunggu</span>
+                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 shadow-sm hover:border-amber-300/80 hover:shadow-md transition-all duration-200">
+                <div class="min-w-0">
+                    <span class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Menunggu Verifikasi</span>
                     <div class="font-display font-extrabold text-2xl sm:text-3xl text-amber-700 mt-1.5 tabular-nums">{{ $miniStats['pending'] }}</div>
                 </div>
-                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">schedule</span>
+                <div class="w-9 h-9 rounded-lg bg-[#fffbeb] border border-amber-200 text-amber-700 shadow-sm ring-1 ring-inset ring-white/80 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px] text-amber-700" aria-hidden="true">pending_actions</span>
                 </div>
             </div>
 
+            <!-- Card 3: Sedang Diproses -->
             <div data-reveal data-delay="300"
-                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 hover:border-slate-300 hover:shadow-sm transition-all duration-200">
-                <div>
-                    <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Diproses</span>
+                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 shadow-sm hover:border-blue-300/80 hover:shadow-md transition-all duration-200">
+                <div class="min-w-0">
+                    <span class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Sedang Diproses</span>
                     <div class="font-display font-extrabold text-2xl sm:text-3xl text-blue-700 mt-1.5 tabular-nums">{{ $miniStats['diproses'] }}</div>
                 </div>
-                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">sync</span>
+                <div class="w-9 h-9 rounded-lg bg-[#eff6ff] border border-blue-200 text-blue-700 shadow-sm ring-1 ring-inset ring-white/80 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px] text-blue-700" aria-hidden="true">sync</span>
                 </div>
             </div>
 
+            <!-- Card 4: Selesai -->
             <div data-reveal data-delay="300"
-                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 hover:border-slate-300 hover:shadow-sm transition-all duration-200">
-                <div>
-                    <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Selesai</span>
+                 class="bg-white rounded-xl border border-[#e2e8f0] p-5 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300/80 hover:shadow-md transition-all duration-200">
+                <div class="min-w-0">
+                    <span class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Selesai</span>
                     <div class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-700 mt-1.5 tabular-nums">{{ $miniStats['selesai'] }}</div>
                 </div>
-                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified</span>
+                <div class="w-9 h-9 rounded-lg bg-[#ecfdf5] border border-emerald-200 text-emerald-700 shadow-sm ring-1 ring-inset ring-white/80 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px] text-emerald-700" aria-hidden="true">verified</span>
                 </div>
             </div>
         </section>
