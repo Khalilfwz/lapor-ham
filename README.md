@@ -79,8 +79,8 @@ Gunakan kredensial berikut untuk menguji alur **Admin Verifikator** maupun **War
 | Peran | Nama Akun | Email | Kata Sandi | Keterangan |
 | :--- | :--- | :--- | :--- | :--- |
 | **Admin Verifikator** | Admin Verifikator HAM | `admin@laporham.id` | `AdminHam#2026` | Memerlukan verifikasi kode OTP 6 digit pada `/admin/mfa` setelah login. |
-| **Warga Pelapor 1** | Budi Santoso | `warga1@laporham.id` | `Password123` | Memiliki data laporan awal untuk pengujian pelacakan & isolasi data (IDOR). |
-| **Warga Pelapor 2** | Siti Aminah | `warga2@laporham.id` | `Password123` | Digunakan untuk menguji isolasi akses antar pelapor. |
+| **Warga Pelapor 1** | Budi Santoso | `warga1@laporham.id` | `WargaHam#2026` | Memiliki data laporan awal untuk pengujian pelacakan & isolasi data (IDOR). |
+| **Warga Pelapor 2** | Siti Aminah | `warga2@laporham.id` | `WargaHam#2026` | Digunakan untuk menguji isolasi akses antar pelapor. |
 
 *(Catatan: Untuk kebutuhan demonstrasi lokal tanpa SMTP eksternal, kode OTP MFA admin dan tautan pemulihan kata sandi ditampilkan pada panel simulasi sesi / `storage/logs/laravel.log`).*
 
