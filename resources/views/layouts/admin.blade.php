@@ -127,6 +127,22 @@
                 </button>
             </div>
 
+                        <!-- Admin Identity & MFA Status Card -->
+            <div class="px-4 pt-4 pb-2 shrink-0">
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg bg-[#bb0112] text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield_person</span>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name }}</p>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>MFA Aktif</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
             <!-- Sidebar Navigation -->
             <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto" aria-label="Menu Admin">
                 <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
@@ -222,50 +238,54 @@
                 </div>
             </header>
 
-            <!-- Reusable Flash Alerts -->
-            @if(session('success') || session('status') || session('error') || $errors->any())
-                <div class="px-6 pt-6">
-                    @if(session('success'))
-                        <div class="flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 shadow-sm mb-3">
-                            <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5" aria-hidden="true">check_circle</span>
-                            <div class="text-sm font-medium">{{ session('success') }}</div>
-                        </div>
-                    @endif
+            <!-- Floating Toast Notifications -->
+@if(session("success") || session("status") || session("error") || $errors->any())
+    <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none" role="status" aria-live="polite">
+        @if(session("success"))
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-emerald-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <div class="flex-1 text-sm font-medium leading-snug">{{ session("success") }}</div>
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
 
-                    @if(session('status'))
-                        <div class="flex items-start gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-sm mb-3">
-                            <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5" aria-hidden="true">info</span>
-                            <div class="text-sm font-medium">{{ session('status') }}</div>
-                        </div>
-                    @endif
+        @if(session("status"))
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-blue-200 text-blue-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">info</span>
+                <div class="flex-1 text-sm font-medium leading-snug">{{ session("status") }}</div>
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
 
-                    @if(session('error'))
-                        <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm mb-3">
-                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5" aria-hidden="true">error</span>
-                            <div class="text-sm font-medium">{{ session('error') }}</div>
-                        </div>
-                    @endif
+        @if(session("error"))
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+                <div class="flex-1 text-sm font-medium leading-snug">{{ session("error") }}</div>
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
 
-                    @if($errors->any())
-                        <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm">
-                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5" aria-hidden="true">warning</span>
-                            <div class="text-sm">
-                                <p class="font-semibold mb-1">Periksa kembali data yang dimasukkan:</p>
-                                <ul class="list-disc list-inside space-y-0.5 text-red-800">
-                                    @foreach($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </div>
-                    @endif
+        @if($errors->any())
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+                <div class="flex-1 text-xs sm:text-sm">
+                    <p class="font-semibold mb-1">Periksa kembali data Anda:</p>
+                    <ul class="list-disc list-inside space-y-0.5 text-red-800">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
-            @endif
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
+    </div>
+@endif
 
-            <!-- Page Body -->
-            <main class="flex-1 p-6">
-                @yield('content')
-            </main>
+<!-- Page Body -->
+<main class="flex-1 p-6">
+    @yield("content")
+</main>
         </div>
     </div>
 
@@ -308,5 +328,6 @@
         });
     </script>
     @stack('scripts')
+<script src="{{ asset('js/ui-interactions.js') }}" defer></script>
 </body>
 </html>

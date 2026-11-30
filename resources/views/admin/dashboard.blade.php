@@ -67,11 +67,11 @@
         </section>
 
         <!-- Main Workspace: Table (8 cols) + Sticky Verification Drawer (4 cols) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             <!-- Data Table Card -->
-            <section data-reveal aria-label="Daftar Pengaduan Masuk" class="lg:col-span-8 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
+            <section data-reveal aria-label="Daftar Pengaduan Masuk" class="xl:col-span-8 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
                 <!-- Filter Toolbar -->
-                <form action="{{ route('admin.dashboard') }}" method="GET" class="p-4 sm:p-5 border-b border-[#e2e8f0] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <form action="{{ route('admin.dashboard') }}" method="GET" class="p-4 sm:p-5 border-b border-[#e2e8f0] flex flex-col gap-3">
                     <div class="relative flex-1 min-w-0">
                         <label for="searchInput" class="sr-only">Cari kode tiket atau judul laporan</label>
                         <span class="material-symbols-outlined text-slate-400 text-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
@@ -84,10 +84,10 @@
                             class="w-full min-h-[44px] h-11 pl-10 pr-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] transition-all duration-200"
                         />
                     </div>
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
                             <label for="statusFilter" class="sr-only">Filter Status</label>
-                            <select id="statusFilter" name="status" class="min-h-[44px] h-11 px-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] cursor-pointer transition-all duration-200">
+                            <select id="statusFilter" name="status" class="w-full min-h-[44px] h-11 px-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] cursor-pointer transition-all duration-200">
                                 <option value="all" @selected(request('status') === 'all' || !request('status'))>Semua Status</option>
                                 <option value="pending" @selected(request('status') === 'pending')>Menunggu</option>
                                 <option value="diproses" @selected(request('status') === 'diproses')>Diproses</option>
@@ -97,7 +97,7 @@
                         </div>
                         <div>
                             <label for="categoryFilter" class="sr-only">Filter Kategori</label>
-                            <select id="categoryFilter" name="category" class="min-h-[44px] h-11 px-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] max-w-[210px] cursor-pointer transition-all duration-200">
+                            <select id="categoryFilter" name="category" class="min-h-[44px] h-11 px-3.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 focus:border-[#131b2e] w-full cursor-pointer transition-all duration-200">
                                 <option value="all" @selected(request('category') === 'all' || !request('category'))>Semua Kategori</option>
                                 <option value="Kebebasan Berpendapat & Berkumpul" @selected(request('category') === 'Kebebasan Berpendapat & Berkumpul')>Kebebasan Berpendapat &amp; Berkumpul</option>
                                 <option value="Hak atas Rasa Aman & Tempat Tinggal" @selected(request('category') === 'Hak atas Rasa Aman & Tempat Tinggal')>Hak atas Rasa Aman &amp; Tempat Tinggal</option>
@@ -194,7 +194,7 @@
             @php
                 $firstReport = $reports->first();
             @endphp
-            <aside data-reveal data-delay="100" aria-label="Panel Verifikasi Cepat" class="lg:col-span-4 lg:sticky lg:top-6 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm p-6 flex flex-col gap-5">
+            <aside data-reveal data-delay="100" aria-label="Panel Verifikasi Cepat" class="xl:col-span-4 lg:sticky lg:top-6 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm p-6 flex flex-col gap-5">
                 <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
                     <div class="min-w-0">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bb0112]">Tindakan Verifikator</span>

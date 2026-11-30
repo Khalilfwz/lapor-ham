@@ -119,23 +119,23 @@
                 $isCitizen = auth()->check() && in_array(auth()->user()->role, ['user', 'warga'], true);
             @endphp
             <nav class="hidden md:flex items-center gap-7 lg:gap-8" aria-label="Navigasi Utama">
-                <a href="{{ $isHome ? '#beranda' : route('home') }}"
+                <a href="{{ $isHome ? '#beranda' : route('home') }}" 
                    data-nav-target="beranda"
-                   class="nav-link relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isHome ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                   class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isHome ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
                     <span>Beranda</span>
                     <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] rounded-full bg-[#bb0112] transition-all duration-300 {{ $isHome ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
                 </a>
 
-                <a href="{{ $isHome ? '#alur-pengaduan' : route('home') . '#alur-pengaduan' }}"
+                <a href="{{ $isHome ? '#alur-pengaduan' : route('home') . '#alur-pengaduan' }}" 
                    data-nav-target="alur-pengaduan"
-                   class="nav-link relative inline-flex items-center py-1.5 px-1 rounded-md text-sm font-medium text-slate-600 hover:text-[#131b2e] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                   class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm font-medium text-slate-600 hover:text-[#131b2e] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
                     <span>Alur Pengaduan</span>
                     <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] w-0 opacity-0 rounded-full bg-[#bb0112] transition-all duration-300"></span>
                 </a>
 
-                <a href="{{ $isHome ? '#pilar-asta-cipta' : route('home') . '#pilar-asta-cipta' }}"
+                <a href="{{ $isHome ? '#pilar-asta-cipta' : route('home') . '#pilar-asta-cipta' }}" 
                    data-nav-target="pilar-asta-cipta"
-                   class="nav-link relative inline-flex items-center py-1.5 px-1 rounded-md text-sm font-medium text-slate-600 hover:text-[#131b2e] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                   class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm font-medium text-slate-600 hover:text-[#131b2e] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
                     <span>Pilar Asta Cipta</span>
                     <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] w-0 opacity-0 rounded-full bg-[#bb0112] transition-all duration-300"></span>
                 </a>
@@ -143,13 +143,13 @@
                 @auth
                     @if($isCitizen)
                         <a href="{{ route('reports.index') }}"
-                           class="nav-link relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isReports ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                           class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isReports ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
                             <span>Laporan Saya</span>
                             <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] rounded-full bg-[#bb0112] transition-all duration-300 {{ $isReports ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
                         </a>
                     @elseif($isAdmin)
                         <a href="{{ route('admin.dashboard') }}"
-                           class="nav-link relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isAdminArea ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                           class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isAdminArea ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
                             <span>Dashboard Admin</span>
                             <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] rounded-full bg-[#bb0112] transition-all duration-300 {{ $isAdminArea ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
                         </a>
@@ -197,129 +197,175 @@
                 @endauth
             </div>
 
-            <!-- Mobile Menu Button (Pure CSS Bars — Zero Static Icon) -->
+            <!-- Mobile Menu Button (Animated Hamburger to X) -->
             <button type="button" id="mobile-menu-toggle"
-                    aria-controls="mobile-menu"
+                    aria-controls="mobile-nav-drawer"
                     aria-expanded="false"
                     class="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl border border-slate-300 bg-white text-[#131b2e] hover:border-[#131b2e] hover:bg-slate-50 shadow-sm active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2"
                     aria-label="Buka Menu">
                 <span class="flex flex-col items-center justify-center gap-1.5 w-5" aria-hidden="true">
-                    <span class="block w-5 h-0.5 bg-[#131b2e] rounded-full"></span>
-                    <span class="block w-5 h-0.5 bg-[#131b2e] rounded-full"></span>
-                    <span class="block w-5 h-0.5 bg-[#131b2e] rounded-full"></span>
+                    <span id="ham-bar-1" class="block w-5 h-0.5 bg-[#131b2e] rounded-full transition-all duration-300"></span>
+                    <span id="ham-bar-2" class="block w-5 h-0.5 bg-[#131b2e] rounded-full transition-all duration-300"></span>
+                    <span id="ham-bar-3" class="block w-5 h-0.5 bg-[#131b2e] rounded-full transition-all duration-300"></span>
                 </span>
             </button>
         </div>
 
-        <!-- Mobile Drawer -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-6 py-4 space-y-1.5 shadow-lg">
-            <a href="{{ $isHome ? '#beranda' : route('home') }}"
-               class="min-h-[44px] flex items-center py-2 px-2 rounded-lg text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] {{ $isHome ? 'text-[#bb0112] font-semibold bg-red-50/60' : 'font-medium text-slate-700 hover:bg-slate-50' }}">
-                Beranda
+            </header>
+
+    <!-- Mobile Backdrop & Right Slide-Over Drawer -->
+    <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-300 md:hidden"></div>
+
+    <aside id="mobile-nav-drawer"
+           aria-label="Menu Navigasi Mobile"
+           class="fixed inset-y-0 right-0 z-50 w-[82%] max-w-xs bg-white text-[#131b2e] shadow-2xl border-l border-slate-200 flex flex-col transform translate-x-full transition-transform duration-300 ease-out md:hidden">
+        <div class="h-20 px-5 flex items-center justify-between border-b border-slate-200 shrink-0">
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+                <img src="{{ asset('images/logo-laporham.svg') }}" alt="Logo LaporHAM" class="h-8 w-8 object-contain">
+                <span class="font-display font-extrabold text-base tracking-tight text-[#131b2e]">
+                    LAPORHAM<span class="text-[#bb0112]">.</span>
+                </span>
             </a>
-            <a href="{{ $isHome ? '#alur-pengaduan' : route('home') . '#alur-pengaduan' }}"
-               class="min-h-[44px] flex items-center py-2 px-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
-                Alur Pengaduan
+            <button type="button" id="mobile-drawer-close" aria-label="Tutup Menu"
+                    class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:text-[#131b2e] hover:bg-slate-100 transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+        </div>
+
+        @auth
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-[#131b2e] text-white flex items-center justify-center text-sm font-bold shrink-0">
+                        {{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-[#131b2e] truncate">{{ auth()->user()->name }}</p>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider {{ $isAdmin ? 'text-[#bb0112]' : 'text-emerald-700' }}">
+                            {{ $isAdmin ? 'Admin Verifikator' : 'Warga Pelapor' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        @endauth
+
+        <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+            <p class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Navigasi Utama</p>
+            <a href="{{ $isHome ? '#beranda' : route('home') }}" data-mobile-nav-target="beranda"
+               class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isHome ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">home</span>
+                <span>Beranda</span>
             </a>
-            <a href="{{ $isHome ? '#pilar-asta-cipta' : route('home') . '#pilar-asta-cipta' }}"
-               class="min-h-[44px] flex items-center py-2 px-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
-                Pilar Asta Cipta
+            <a href="{{ $isHome ? '#alur-pengaduan' : route('home') . '#alur-pengaduan' }}" data-mobile-nav-target="alur-pengaduan"
+               class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">route</span>
+                <span>Alur Pengaduan</span>
+            </a>
+            <a href="{{ $isHome ? '#pilar-asta-cipta' : route('home') . '#pilar-asta-cipta' }}" data-mobile-nav-target="pilar-asta-cipta"
+               class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">shield</span>
+                <span>Pilar Asta Cipta</span>
             </a>
 
+            @auth
+                <div class="pt-4 pb-1">
+                    <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Layanan Akun</p>
+                </div>
+                @if($isCitizen)
+                    <a href="{{ route('reports.index') }}"
+                       class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReports ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">assignment</span>
+                        <span>Laporan Saya</span>
+                    </a>
+                @elseif($isAdmin)
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isAdminArea ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
+                        <span>Dashboard Admin</span>
+                    </a>
+                @endif
+                <a href="{{ route('profile.edit') }}"
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">manage_accounts</span>
+                    <span>Pengaturan Profil</span>
+                </a>
+            @endauth
+        </nav>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50/70 shrink-0">
             @guest
-                <div class="pt-3 mt-2 border-t border-slate-200 flex items-center gap-3">
+                <div class="grid grid-cols-2 gap-2.5">
                     <a href="{{ route('login') }}"
-                       class="flex-1 min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-sm active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] {{ request()->routeIs('login') ? 'ring-2 ring-[#131b2e]/20 bg-slate-100 border-[#131b2e]' : '' }}">
+                       class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] transition-all">
                         Masuk
                     </a>
                     <a href="{{ route('register') }}"
-                       class="flex-1 min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#99010f] shadow-sm shadow-[#bb0112]/25 hover:shadow-md active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
+                       class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#bb0112] hover:bg-[#99010f] shadow-sm transition-all">
                         Daftar
                     </a>
                 </div>
             @endguest
 
             @auth
-                @if($isCitizen)
-                    <a href="{{ route('reports.index') }}"
-                       class="min-h-[44px] flex items-center py-2 px-2 rounded-lg text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] {{ $isReports ? 'text-[#bb0112] font-semibold bg-red-50/60' : 'font-medium text-slate-700 hover:bg-slate-50' }}">
-                        Laporan Saya
-                    </a>
-                @elseif($isAdmin)
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="min-h-[44px] flex items-center py-2 px-2 rounded-lg text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] {{ $isAdminArea ? 'text-[#bb0112] font-semibold bg-red-50/60' : 'font-medium text-slate-700 hover:bg-slate-50' }}">
-                        Dashboard Admin
-                    </a>
-                @endif
-
-                <div class="pt-3 mt-2 border-t border-slate-200 space-y-2.5">
-                    <a href="{{ route('profile.edit') }}" title="Pengaturan Profil"
-                       class="min-h-[44px] flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-300 bg-white hover:border-[#131b2e] hover:bg-slate-50 shadow-sm active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
-                        <span class="w-8 h-8 rounded-lg bg-[#131b2e] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                            {{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                        </span>
-                        <div class="text-xs min-w-0">
-                            <p class="font-semibold text-[#131b2e] truncate">{{ auth()->user()->name }}</p>
-                            <p class="text-slate-600">Pengaturan Profil</p>
-                        </div>
-                    </a>
-
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit"
-                                class="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-[#bb0112] bg-red-50 hover:bg-red-100 border border-red-300 hover:border-[#bb0112] rounded-xl shadow-sm active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">
-                            Keluar
-                        </button>
-                    </form>
-                </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                            class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#bb0112] bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-all cursor-pointer">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                        <span>Keluar</span>
+                    </button>
+                </form>
             @endauth
         </div>
-    </header>
+    </aside>
 
-    <!-- Reusable Flash Alerts -->
-    @if(session('success') || session('status') || session('error') || $errors->any())
-        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6" role="status" aria-live="polite">
-            @if(session('success'))
-                <div class="flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 shadow-sm mb-3">
-                    <span class="material-symbols-outlined text-emerald-700 text-[20px] mt-0.5" aria-hidden="true">check_circle</span>
-                    <div class="text-sm font-medium">{{ session('success') }}</div>
+    <!-- Floating Toast Notifications -->
+@if(session("success") || session("status") || session("error") || $errors->any())
+    <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none" role="status" aria-live="polite">
+        @if(session("success"))
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-emerald-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <div class="flex-1 text-sm font-medium leading-snug">{{ session("success") }}</div>
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
+
+        @if(session("status"))
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-blue-200 text-blue-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">info</span>
+                <div class="flex-1 text-sm font-medium leading-snug">{{ session("status") }}</div>
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
+
+        @if(session("error"))
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+                <div class="flex-1 text-sm font-medium leading-snug">{{ session("error") }}</div>
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+                <div class="flex-1 text-xs sm:text-sm">
+                    <p class="font-semibold mb-1">Periksa kembali data Anda:</p>
+                    <ul class="list-disc list-inside space-y-0.5 text-red-800">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
-            @endif
+                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+        @endif
+    </div>
+@endif
 
-            @if(session('status'))
-                <div class="flex items-start gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 shadow-sm mb-3">
-                    <span class="material-symbols-outlined text-blue-700 text-[20px] mt-0.5" aria-hidden="true">info</span>
-                    <div class="text-sm font-medium">{{ session('status') }}</div>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm mb-3">
-                    <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5" aria-hidden="true">error</span>
-                    <div class="text-sm font-medium">{{ session('error') }}</div>
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 shadow-sm">
-                    <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5" aria-hidden="true">warning</span>
-                    <div class="text-sm">
-                        <p class="font-semibold mb-1">Periksa kembali data yang Anda masukkan:</p>
-                        <ul class="list-disc list-inside space-y-0.5 text-red-800">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
-        </div>
-    @endif
-
-    <!-- Main Content -->
-    <main class="flex-1">
-        @yield('content')
-    </main>
+<!-- Main Content -->
+<main class="flex-1">
+    @yield("content")
+</main>
 
     <!-- Footer -->
     <footer class="bg-[#131b2e] text-slate-300 border-t border-slate-800 mt-auto">
@@ -343,7 +389,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const mobileBtn = document.getElementById('mobile-menu-toggle');
+            const mobileBtn = document.getElementById('legacy-mobile-menu-disabled');
             const mobileMenu = document.getElementById('mobile-menu');
             if (mobileBtn && mobileMenu) {
                 mobileBtn.addEventListener('click', () => {
@@ -415,5 +461,6 @@
         });
     </script>
     @stack('scripts')
+<script src="{{ asset('js/ui-interactions.js') }}" defer></script>
 </body>
 </html>
