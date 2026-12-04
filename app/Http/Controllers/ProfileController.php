@@ -60,18 +60,29 @@ class ProfileController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validate([
-            'current_password' => ['required', 'current_password'],
+        $request->validateWithBag('userDeletion', [
+        'current_password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
         $userId = $user->id;
         $userEmail = $user->email;
 
+        // Bersihkan berkas bukti privat & laporan milik user jika tidak cascade
+        if (method_exists($user, 'reports')) {
+            foreach ($user->reports as $report) {
+                if (!empty($report->evidence_path)) {
+                    \Illuminate\Support\Facades\Storage::disk('local')->delete($report->evidence_path);
+                }
+                $report->delete();
+            }
+        }
+
+        // Kirim null untuk $userId agar tidak bentrok dengan FK saat row user dihapus
         SecurityLogger::log(
             'ACCOUNT_DELETED',
-            "Akun pengguna {$userEmail} (ID: {$userId}) dihapus secara permanen oleh pemilik akun.",
-            $userId,
+            "Akun pengguna {$user->name} ({$userEmail}, ID: {$userId}) dihapus secara permanen oleh pemilik akun.", 
+            null,
             $userEmail,
             $request->ip()
         );

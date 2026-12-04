@@ -203,7 +203,13 @@
                                     </span>
                                 </td>
                                 <td class="py-4 px-4 text-sm font-medium text-[#131b2e] whitespace-nowrap">
-                                    {{ $log->user ? $log->user->name . ' (' . $log->user->email . ')' : 'Guest / Sistem' }}
+                                    @if($log->user)
+                                        {{ $log->user->name }} ({{ $log->user->email }})
+                                    @elseif($log->user_email ?? $log->email)
+                                        {{ $log->user_email ?? $log->email }} <span class="text-xs font-normal text-slate-500">(Akun Terhapus)</span>
+                                    @else
+                                        Guest / Sistem
+                                    @endif
                                 </td>
                                 <td class="py-4 px-4 whitespace-nowrap">
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 border border-[#e2e8f0] font-mono tabular-nums text-xs font-semibold text-[#131b2e]">

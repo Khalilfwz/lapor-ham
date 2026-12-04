@@ -153,7 +153,7 @@
                            id="current_password"
                            name="current_password"
                            required
-                           autocomplete="current-password"
+                           autocomplete="current_password"
                            placeholder="Masukkan kata sandi saat ini"
                            class="w-full min-h-[44px] h-11 pl-11 pr-12 rounded-xl border border-slate-300 bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:ring-2 focus:ring-[#131b2e]/15 outline-none transition-all duration-200">
                     <button type="button"
@@ -252,9 +252,9 @@
                     </span>
                     <input type="password"
                            id="delete_password"
-                           name="password"
+                           name="current_password"
                            required
-                           autocomplete="current-password"
+                           autocomplete="current_password"
                            placeholder="Masukkan kata sandi Anda untuk konfirmasi"
                            class="w-full min-h-[44px] h-11 pl-11 pr-12 rounded-xl border border-red-200 bg-white text-sm text-[#131b2e] placeholder:text-slate-400 focus:border-[#bb0112] focus:ring-2 focus:ring-[#bb0112]/15 outline-none transition-all duration-200">
                     <button type="button"
@@ -264,6 +264,9 @@
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
                     </button>
                 </div>
+                @error('current_password', 'userDeletion')
+                    <p class="mt-1.5 text-xs font-medium text-[#bb0112]">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex items-center justify-between flex-wrap gap-4 pt-1">
