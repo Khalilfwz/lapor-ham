@@ -4,37 +4,79 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     /**
-     * Display landing page and safe parameterized ticket search (A05:2025).
+     * Daftar kategori resmi yang diizinkan pada filter pelacakan publik.
+     *
+     * @var array<int, string>
+     */
+    private const ALLOWED_CATEGORIES = [
+        'all',
+        'Kebebasan Berpendapat & Berkumpul',
+        'Hak atas Rasa Aman & Tempat Tinggal',
+        'Diskriminasi & Intoleransi',
+        'Penyalahgunaan Wewenang',
+        'Hak Sipil & Politik',
+    ];
+
+    /**
+     * Display landing page and strictly validated, parameterized ticket search (A05:2025).
      */
     public function index(Request $request): View
     {
+        $validator = Validator::make($request->query(), [
+            'q' => [
+                'nullable',
+                'string',
+                'max:100',
+                'regex:/^[a-zA-Z0-9\s\-_.,\/()]+$/',
+            ],
+            'category' => [
+                'nullable',
+                'string',
+                Rule::in(self::ALLOWED_CATEGORIES),
+            ],
+        ]);
+
         $searchResults = collect();
-        $query = $request->input('q');
-        $selectedCategory = $request->input('category');
+        $query = '';
+        $selectedCategory = 'all';
+        $hasSearch = false;
+        $searchInvalid = $validator->fails();
 
-        $hasSearch = $request->filled('q') || ($request->filled('category') && $selectedCategory !== 'all');
+        if (! $searchInvalid) {
+            $validated = $validator->validated();
+            $rawQuery = isset($validated['q']) ? trim($validated['q']) : '';
+            $selectedCategory = $validated['category'] ?? 'all';
 
-        if ($hasSearch) {
-            $reportsQuery = Report::query();
+            $hasQuery = $rawQuery !== '';
+            $hasCategoryFilter = $selectedCategory !== 'all';
+            $hasSearch = $hasQuery || $hasCategoryFilter;
 
-            if ($request->filled('q')) {
-                $q = trim((string) $query);
-                $reportsQuery->where(function ($builder) use ($q) {
-                    $builder->where('ticket_code', 'ILIKE', '%' . $q . '%')
-                        ->orWhere('title', 'ILIKE', '%' . $q . '%');
-                });
+            if ($hasSearch) {
+                $reportsQuery = Report::query();
+
+                if ($hasQuery) {
+                    $query = $rawQuery;
+                    $escapedQuery = addcslashes($query, '\\%_');
+
+                    $reportsQuery->where(function ($builder) use ($escapedQuery) {
+                        $builder->where('ticket_code', 'ILIKE', '%' . $escapedQuery . '%')
+                            ->orWhere('title', 'ILIKE', '%' . $escapedQuery . '%');
+                    });
+                }
+
+                if ($hasCategoryFilter) {
+                    $reportsQuery->where('category', $selectedCategory);
+                }
+
+                $searchResults = $reportsQuery->latest()->get();
             }
-
-            if ($request->filled('category') && $selectedCategory !== 'all') {
-                $reportsQuery->where('category', $selectedCategory);
-            }
-
-            $searchResults = $reportsQuery->latest()->get();
         }
 
         $stats = [
@@ -43,6 +85,13 @@ class HomeController extends Controller
             'selesai' => Report::where('status', 'selesai')->count(),
         ];
 
-        return view('home', compact('searchResults', 'stats', 'query', 'selectedCategory'));
+        return view('home', compact(
+            'searchResults',
+            'stats',
+            'query',
+            'selectedCategory',
+            'hasSearch',
+            'searchInvalid'
+        ));
     }
 }

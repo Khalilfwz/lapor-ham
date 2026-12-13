@@ -11,7 +11,15 @@ class EnsureAdminMfaVerified
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->role === 'admin' && $request->session()->get('admin_mfa_verified') !== true) {
+        if (! Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Akses ditolak.');
+        }
+
+        if ($request->session()->get('admin_mfa_verified') !== true) {
             return redirect()->route('admin.mfa.show');
         }
 

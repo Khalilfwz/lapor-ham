@@ -6,6 +6,11 @@
         "build": "vite build",
         "dev": "vite"
     },
+    "dependencies": {
+        "@fontsource/inter": "^5.3.2",
+        "@fontsource/plus-jakarta-sans": "^5.3.1",
+        "material-symbols": "^0.28.2"
+    },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",

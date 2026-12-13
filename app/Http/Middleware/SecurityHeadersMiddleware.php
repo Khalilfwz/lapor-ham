@@ -15,11 +15,11 @@ class SecurityHeadersMiddleware
 
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com data:",
+            "script-src 'self'",
+            "style-src 'self'",
+            "font-src 'self' data:",
             "img-src 'self' data: blob:",
-            "connect-src 'self' https://nominatim.openstreetmap.org https://cdn.tailwindcss.com",
+            "connect-src 'self' https://nominatim.openstreetmap.org",
             "frame-ancestors 'none'",
             "base-uri 'self'",
             "form-action 'self'",

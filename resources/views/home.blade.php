@@ -2,33 +2,6 @@
 
 @section('title', 'LaporHAM — Portal Pengaduan HAM & Aspirasi Demokrasi')
 
-@push('styles')
-<style>
-    .hero-grid-pattern {
-        background-image:
-            linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-        background-size: 32px 32px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .animate-float-slow,
-        .animate-pulse {
-            animation: none !important;
-        }
-        [data-reveal] {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: none !important;
-        }
-        * {
-            scroll-behavior: auto !important;
-            transition-duration: 0.01ms !important;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
     <!-- DEEP NAVY HERO SECTION -->
     <section id="beranda" aria-labelledby="hero-heading" class="scroll-mt-24 relative w-full bg-[#131b2e] text-white overflow-hidden pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28 hero-grid-pattern">
@@ -158,7 +131,7 @@
                         <p class="text-xs text-slate-600">Pantau status penelaahan laporan secara transparan menggunakan kode tiket atau kata kunci.</p>
                     </div>
                 </div>
-                @if(request()->filled('q') || (request()->filled('category') && request('category') !== 'all'))
+                @if(($hasSearch ?? false) || ($searchInvalid ?? false))
                     <a href="{{ route('home') }}"
                        class="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#bb0112] hover:text-[#99000e] hover:bg-red-50 rounded-lg transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 shrink-0">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
@@ -174,7 +147,8 @@
                     <input
                         id="ticket-search-input"
                         name="q"
-                        value="{{ $query ?? request('q') }}"
+                        value="{{ $query ?? '' }}"
+                        maxlength="100"
                         type="text"
                         placeholder="Masukkan kode tiket atau kata kunci (contoh: LHM-2026-001)..."
                         class="w-full min-h-[44px] h-11 pl-11 pr-4 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#131b2e] placeholder:text-slate-500 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus:border-[#131b2e] transition-all duration-200"
@@ -188,12 +162,12 @@
                         name="category"
                         class="w-full min-h-[44px] h-11 pl-3.5 pr-9 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] appearance-none cursor-pointer focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus:border-[#131b2e] transition-all duration-200"
                     >
-                        <option value="all" @selected(($selectedCategory ?? request('category')) === 'all' || !request('category'))>Semua Kategori Kasus</option>
-                        <option value="Kebebasan Berpendapat & Berkumpul" @selected(($selectedCategory ?? request('category')) === 'Kebebasan Berpendapat & Berkumpul')>Kebebasan Berpendapat &amp; Berkumpul</option>
-                        <option value="Hak atas Rasa Aman & Tempat Tinggal" @selected(($selectedCategory ?? request('category')) === 'Hak atas Rasa Aman & Tempat Tinggal')>Hak atas Rasa Aman &amp; Tempat Tinggal</option>
-                        <option value="Diskriminasi & Intoleransi" @selected(($selectedCategory ?? request('category')) === 'Diskriminasi & Intoleransi')>Diskriminasi &amp; Intoleransi</option>
-                        <option value="Penyalahgunaan Wewenang" @selected(($selectedCategory ?? request('category')) === 'Penyalahgunaan Wewenang')>Penyalahgunaan Wewenang</option>
-                        <option value="Hak Sipil & Politik" @selected(($selectedCategory ?? request('category')) === 'Hak Sipil & Politik')>Hak Sipil &amp; Politik</option>
+                        <option value="all" @selected(($selectedCategory ?? 'all') === 'all')>Semua Kategori Kasus</option>
+                        <option value="Kebebasan Berpendapat & Berkumpul" @selected(($selectedCategory ?? 'all') === 'Kebebasan Berpendapat & Berkumpul')>Kebebasan Berpendapat &amp; Berkumpul</option>
+                        <option value="Hak atas Rasa Aman & Tempat Tinggal" @selected(($selectedCategory ?? 'all') === 'Hak atas Rasa Aman & Tempat Tinggal')>Hak atas Rasa Aman &amp; Tempat Tinggal</option>
+                        <option value="Diskriminasi & Intoleransi" @selected(($selectedCategory ?? 'all') === 'Diskriminasi & Intoleransi')>Diskriminasi &amp; Intoleransi</option>
+                        <option value="Penyalahgunaan Wewenang" @selected(($selectedCategory ?? 'all') === 'Penyalahgunaan Wewenang')>Penyalahgunaan Wewenang</option>
+                        <option value="Hak Sipil & Politik" @selected(($selectedCategory ?? 'all') === 'Hak Sipil & Politik')>Hak Sipil &amp; Politik</option>
                     </select>
                     <span class="material-symbols-outlined text-slate-500 text-[20px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">expand_more</span>
                 </div>
@@ -205,6 +179,13 @@
                 </button>
             </form>
 
+            @if($searchInvalid ?? false)
+                <div role="alert" class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px] text-amber-700 shrink-0" aria-hidden="true">info</span>
+                    <span>Parameter pencarian tidak valid. Gunakan huruf, angka, spasi, atau tanda baca standar (maksimal 100 karakter).</span>
+                </div>
+            @endif
+
             <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-600">
                 <span class="flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px] text-[#bb0112]" aria-hidden="true">vpn_key</span>
@@ -214,15 +195,15 @@
         </div>
 
         <!-- SEARCH RESULTS -->
-        @if(request()->filled('q') || (request()->filled('category') && request('category') !== 'all'))
+        @if($hasSearch ?? false)
             <div class="mt-5 bg-white rounded-2xl border border-[#e2e8f0] p-5 sm:p-6 shadow-md" data-reveal>
                 <div class="flex items-center justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
                     <div>
                         <h3 class="font-display font-bold text-base text-[#131b2e]">Hasil Pelacakan Tiket Pengaduan</h3>
                         <p class="text-xs text-slate-600 mt-0.5">
                             Ditemukan {{ $searchResults->count() }} laporan
-                            @if(request()->filled('q'))
-                                untuk kata kunci "<span class="font-semibold text-[#131b2e]">{{ request('q') }}</span>"
+                            @if(filled($query ?? null))
+                                untuk kata kunci "<span class="font-semibold text-[#131b2e]">{{ $query }}</span>"
                             @endif
                         </p>
                     </div>

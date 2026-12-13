@@ -23,3 +23,11 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+<IfModule mod_headers.c>
+    # Enforce MIME-sniffing protection on static assets served directly by Apache
+    # (does not interfere with Laravel routing or /build/assets/* Vite bundles)
+    <FilesMatch "\.(svg|png|jpe?g|gif|webp|ico|css|js|mjs|woff2?|ttf|eot|map)$">
+        Header always set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>

@@ -171,7 +171,7 @@
                                     <td class="py-4 px-5 text-right whitespace-nowrap">
                                         <button
                                             type="button"
-                                            onclick="selectTicket({{ $report->id }}, @js($report->ticket_code), @js($report->status), @js($report->title))"
+                                            data-select-ticket
                                             class="row-action-btn min-h-[40px] inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold border active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $loop->first ? 'bg-[#131b2e] text-white border-[#131b2e]' : 'text-[#131b2e] bg-white border-slate-300 hover:bg-[#131b2e] hover:text-white hover:border-[#131b2e]' }}"
                                         >
                                             Tinjau &amp; Verifikasi
@@ -214,10 +214,10 @@
                     </p>
                     <div id="previewDetailWrapper" class="mt-3 pt-3 border-t border-slate-200/80 {{ $firstReport ? '' : 'hidden' }}">
                         <a id="previewDetailLink"
-                        href="{{ $firstReport ? route('reports.show', $firstReport->id) : '#' }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center text-xs font-semibold text-[#bb0112] hover:text-[#9e010f] underline underline-offset-4 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] rounded">
+                           href="{{ $firstReport ? route('reports.show', $firstReport->id) : '#' }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center text-xs font-semibold text-[#bb0112] hover:text-[#9e010f] underline underline-offset-4 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] rounded">
                             Lihat Detail Kronologi &amp; Bukti Lengkap
                         </a>
                     </div>
@@ -268,75 +268,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-<script>
-    const searchInput = document.getElementById('searchInput');
-    const statusFilter = document.getElementById('statusFilter');
-    const categoryFilter = document.getElementById('categoryFilter');
-    const tableRows = document.querySelectorAll('#reportTableBody tr.report-row');
-
-    function filterTable() {
-        const query = searchInput.value.toLowerCase();
-        const status = statusFilter.value;
-        const category = categoryFilter.value;
-
-        tableRows.forEach(row => {
-            const ticket = row.dataset.ticket.toLowerCase();
-            const title = row.dataset.title.toLowerCase();
-            const rowStatus = row.dataset.status;
-            const rowCategory = row.dataset.category;
-
-            const matchesSearch = ticket.includes(query) || title.includes(query);
-            const matchesStatus = !status || status === 'all' || rowStatus === status;
-            const matchesCategory = !category || category === 'all' || rowCategory === category;
-
-            row.style.display = (matchesSearch && matchesStatus && matchesCategory) ? '' : 'none';
-        });
-    }
-
-    searchInput.addEventListener('input', filterTable);
-    statusFilter.addEventListener('change', filterTable);
-    categoryFilter.addEventListener('change', filterTable);
-
-    function selectTicket(reportId, ticketCode, currentStatus, title) {
-        const form = document.getElementById('verificationForm');
-        form.action = '/admin/laporan/' + reportId;
-
-        document.getElementById('previewTitle').textContent = 'Verifikasi Cepat — #' + ticketCode;
-        document.getElementById('previewSummary').textContent = title;
-        document.getElementById('statusSelect').value = currentStatus;
-        document.getElementById('saveStatusBtn').disabled = false;
-
-        // Reset all rows & row buttons to inactive state
-        tableRows.forEach(row => {
-            row.classList.remove('bg-slate-50/90', 'ring-1', 'ring-inset', 'ring-[#131b2e]/15');
-            const btn = row.querySelector('.row-action-btn');
-            if (btn) {
-                btn.classList.remove('bg-[#131b2e]', 'text-white', 'border-[#131b2e]');
-                btn.classList.add('text-[#131b2e]', 'bg-white', 'border-slate-300');
-            }
-        });
-
-        // Highlight active row & its action button
-        const selectedRow = document.getElementById('report-row-' + reportId);
-        if (selectedRow) {
-            selectedRow.classList.add('bg-slate-50/90', 'ring-1', 'ring-inset', 'ring-[#131b2e]/15');
-            const activeBtn = selectedRow.querySelector('.row-action-btn');
-            if (activeBtn) {
-                activeBtn.classList.remove('text-[#131b2e]', 'bg-white', 'border-slate-300');
-                activeBtn.classList.add('bg-[#131b2e]', 'text-white', 'border-[#131b2e]');
-            }
-        }
-
-        const detailWrapper = document.getElementById('previewDetailWrapper');
-        const detailLink = document.getElementById('previewDetailLink');
-        if (detailWrapper && detailLink) {
-            detailLink.href = '/laporan/' + reportId;
-            detailWrapper.classList.remove('hidden');
-        }
-
-        document.getElementById('followUpNotes').focus();
-    }
-</script>
-@endpush

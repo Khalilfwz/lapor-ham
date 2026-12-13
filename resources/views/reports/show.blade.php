@@ -2,21 +2,6 @@
 
 @section('title', 'Detail Tiket #' . $report->ticket_code . ' — LaporHAM')
 
-@push('styles')
-<style>
-    @media (prefers-reduced-motion: reduce) {
-        .animate-pulse {
-            animation: none !important;
-        }
-        [data-reveal] {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: none !important;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
     @php
         $statusBadges = [
@@ -55,12 +40,12 @@
             <div class="flex items-center gap-3">
                 @if(auth()->user()->role === 'admin')
                     <a href="{{ route('admin.dashboard') }}"
-                    class="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-2xs active:scale-[0.98] transition-all duration-200">
+                       class="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-2xs active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
                         Kembali ke Dashboard Admin
                     </a>
                 @else
                     <a href="{{ route('reports.index') }}"
-                    class="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-2xs active:scale-[0.98] transition-all duration-200">
+                       class="min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-2xs active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
                         Kembali ke Laporan Saya
                     </a>
                 @endif

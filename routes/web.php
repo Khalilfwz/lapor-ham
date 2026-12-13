@@ -10,19 +10,30 @@ use Illuminate\Support\Facades\Route;
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/robots.txt', function () {
+    return response("User-agent: *\nDisallow:\n", 200)
+        ->header('Content-Type', 'text/plain; charset=UTF-8');
+})->name('robots');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('throttle:5,1')
+    ->name('register.post');
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Forgot & Reset Password (Non-Enumerating)
 Route::get('/lupa-sandi', [AuthController::class, 'showForgotPassword'])->name('password.request');
-Route::post('/lupa-sandi', [AuthController::class, 'sendResetLink'])->name('password.email');
+Route::post('/lupa-sandi', [AuthController::class, 'sendResetLink'])
+    ->middleware('throttle:3,1')
+    ->name('password.email');
 Route::get('/reset-sandi/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
-Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])
+    ->middleware('throttle:5,1')
+    ->name('password.update');
 
 // Authenticated Citizen & Profile Routes
 Route::middleware('auth')->group(function () {
@@ -49,7 +60,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/mfa', [AdminController::class, 'showMfa'])->name('admin.mfa.show');
     Route::post('/admin/mfa', [AdminController::class, 'verifyMfa'])->name('admin.mfa.verify');
-    Route::post('/admin/mfa/resend', [AdminController::class, 'resendMfa'])->name('admin.mfa.resend');
+    Route::post('/admin/mfa/resend', [AdminController::class, 'resendMfa'])
+        ->middleware('throttle:3,1')
+        ->name('admin.mfa.resend');
 });
 
 // Admin Protected Routes (requires auth + admin role + verified MFA)

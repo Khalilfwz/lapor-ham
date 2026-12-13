@@ -3,21 +3,6 @@
 @section('title', 'Log Aktivitas Keamanan — LaporHAM Admin')
 @section('page-title', 'Log Aktivitas & Audit Keamanan')
 
-@push('styles')
-<style>
-    @media (prefers-reduced-motion: reduce) {
-        .animate-pulse {
-            animation: none !important;
-        }
-        [data-reveal] {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: none !important;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
     @php
         $logItems = method_exists($logs, 'getCollection') ? $logs->getCollection() : $logs;

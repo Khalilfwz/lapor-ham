@@ -2,58 +2,6 @@
 
 @section('title', 'Laporan Saya — LaporHAM')
 
-@push('styles')
-<style>
-    /* Instant Status Filter (100% Pure CSS, CSP-Safe) */
-    #filter-pending:checked ~ .ticket-list .ticket-card:not([data-status="pending"]),
-    #filter-diproses:checked ~ .ticket-list .ticket-card:not([data-status="diproses"]),
-    #filter-selesai:checked ~ .ticket-list .ticket-card:not([data-status="selesai"]),
-    #filter-ditolak:checked ~ .ticket-list .ticket-card:not([data-status="ditolak"]) {
-        display: none;
-    }
-
-    #filter-all:checked ~ .filter-tabs label[for="filter-all"],
-    #filter-pending:checked ~ .filter-tabs label[for="filter-pending"],
-    #filter-diproses:checked ~ .filter-tabs label[for="filter-diproses"],
-    #filter-selesai:checked ~ .filter-tabs label[for="filter-selesai"],
-    #filter-ditolak:checked ~ .filter-tabs label[for="filter-ditolak"] {
-        background-color: #131b2e;
-        color: #ffffff;
-        border-color: #131b2e;
-        box-shadow: 0 1px 3px rgba(19, 27, 46, 0.16);
-    }
-
-    #filter-all:checked ~ .filter-tabs label[for="filter-all"] .filter-count,
-    #filter-pending:checked ~ .filter-tabs label[for="filter-pending"] .filter-count,
-    #filter-diproses:checked ~ .filter-tabs label[for="filter-diproses"] .filter-count,
-    #filter-selesai:checked ~ .filter-tabs label[for="filter-selesai"] .filter-count,
-    #filter-ditolak:checked ~ .filter-tabs label[for="filter-ditolak"] .filter-count {
-        background-color: rgba(255, 255, 255, 0.18);
-        color: #ffffff;
-    }
-
-    #filter-all:focus-visible ~ .filter-tabs label[for="filter-all"],
-    #filter-pending:focus-visible ~ .filter-tabs label[for="filter-pending"],
-    #filter-diproses:focus-visible ~ .filter-tabs label[for="filter-diproses"],
-    #filter-selesai:focus-visible ~ .filter-tabs label[for="filter-selesai"],
-    #filter-ditolak:focus-visible ~ .filter-tabs label[for="filter-ditolak"] {
-        outline: 2px solid #bb0112;
-        outline-offset: 2px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .animate-pulse {
-            animation: none !important;
-        }
-        [data-reveal] {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: none !important;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
     @php
         $miniStats = [

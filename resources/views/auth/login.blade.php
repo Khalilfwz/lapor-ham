@@ -116,18 +116,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.dataset.togglePassword);
-        const icon = btn.querySelector('.material-symbols-outlined');
-        if (!input || !icon) return;
-        const isHidden = input.type === 'password';
-        input.type = isHidden ? 'text' : 'password';
-        icon.textContent = isHidden ? 'visibility_off' : 'visibility';
-    });
-});
-</script>
-@endpush

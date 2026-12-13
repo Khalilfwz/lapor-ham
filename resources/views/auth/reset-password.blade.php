@@ -90,7 +90,7 @@
                         <p class="mt-1.5 text-xs font-medium text-[#bb0112]">{{ $message }}</p>
                     @enderror
 
-                    <!-- Password Strength Progress & Live Criteria Card (Identik dengan register.blade.php) -->
+                    <!-- Password Strength Progress & Live Criteria Card -->
                     <div class="mt-3 rounded-xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-2.5">
                         <!-- Dynamic Character Progress Bar & Counter -->
                         <div>
@@ -161,7 +161,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script src="{{ asset('js/password-strength.js') }}" defer></script>
-@endpush

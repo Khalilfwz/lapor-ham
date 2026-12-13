@@ -2,18 +2,6 @@
 
 @section('title', 'Pengaturan Profil — LaporHAM')
 
-@push('styles')
-<style>
-    @media (prefers-reduced-motion: reduce) {
-        [data-reveal] {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: none !important;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
 <div class="bg-[#131b2e] text-white py-12 border-b border-slate-800">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-reveal>
@@ -153,7 +141,7 @@
                            id="current_password"
                            name="current_password"
                            required
-                           autocomplete="current_password"
+                           autocomplete="current-password"
                            placeholder="Masukkan kata sandi saat ini"
                            class="w-full min-h-[44px] h-11 pl-11 pr-12 rounded-xl border border-slate-300 bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:ring-2 focus:ring-[#131b2e]/15 outline-none transition-all duration-200">
                     <button type="button"
@@ -254,7 +242,7 @@
                            id="delete_password"
                            name="current_password"
                            required
-                           autocomplete="current_password"
+                           autocomplete="current-password"
                            placeholder="Masukkan kata sandi Anda untuk konfirmasi"
                            class="w-full min-h-[44px] h-11 pl-11 pr-12 rounded-xl border border-red-200 bg-white text-sm text-[#131b2e] placeholder:text-slate-400 focus:border-[#bb0112] focus:ring-2 focus:ring-[#bb0112]/15 outline-none transition-all duration-200">
                     <button type="button"
@@ -285,18 +273,3 @@
 
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.dataset.togglePassword);
-        const icon = btn.querySelector('.material-symbols-outlined');
-        if (!input || !icon) return;
-        const isHidden = input.type === 'password';
-        input.type = isHidden ? 'text' : 'password';
-        icon.textContent = isHidden ? 'visibility_off' : 'visibility';
-    });
-});
-</script>
-@endpush

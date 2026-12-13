@@ -9,6 +9,7 @@ use App\Services\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -48,6 +49,29 @@ class AdminController extends Controller
 
     public function verifyMfa(Request $request): RedirectResponse
     {
+        $throttleKey = 'mfa-verify:' . Auth::id() . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $userId = Auth::id();
+            $userEmail = Auth::user()?->email ?? 'unknown';
+
+            SecurityLogger::log(
+                'ADMIN_MFA_LOCKOUT',
+                "Terlalu banyak percobaan OTP MFA gagal (melebihi batas 5x) untuk admin {$userEmail}. Sesi dihentikan.",
+                $userId,
+                $userEmail,
+                $request->ip()
+            );
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['email' => 'Percobaan verifikasi OTP melebihi batas (5 kali gagal). Sesi dihentikan, silakan login ulang.']);
+        }
+
         $validated = $request->validate([
             'otp' => ['required', 'digits:6'],
         ]);
@@ -62,6 +86,8 @@ class AdminController extends Controller
         }
 
         if (! hash_equals($sessionCode, (string) $validated['otp'])) {
+            RateLimiter::hit($throttleKey, 300);
+
             SecurityLogger::log(
                 'ADMIN_MFA_FAILED',
                 'Verifikasi OTP MFA gagal untuk admin ' . Auth::user()->email . '.',
@@ -75,6 +101,8 @@ class AdminController extends Controller
             ]);
         }
 
+        RateLimiter::clear($throttleKey);
+        $request->session()->regenerate();
         $request->session()->put('admin_mfa_verified', true);
         $request->session()->forget(['admin_mfa_code', 'admin_mfa_expires_at']);
 

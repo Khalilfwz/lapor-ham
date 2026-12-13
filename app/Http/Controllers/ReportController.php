@@ -22,7 +22,7 @@ class ReportController extends Controller
     public function index(): View
     {
         if (auth()->user()->role === 'admin') {
-        abort(403, 'Akses ditolak: Akun Admin Verifikator tidak memiliki halaman pengaduan warga.');
+            abort(403, 'Akses ditolak: Akun Admin Verifikator tidak memiliki halaman pengaduan warga.');
         }
 
         $reports = Report::where('user_id', Auth::id())
@@ -80,7 +80,7 @@ class ReportController extends Controller
 
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
-            $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension());
+            $extension = strtolower($file->extension() ?: $file->getClientOriginalExtension());
             $safeFilename = Str::uuid()->toString() . '.' . $extension;
             $evidencePath = Storage::disk('local')->putFileAs('private/evidence', $file, $safeFilename);
         }
@@ -152,6 +152,13 @@ class ReportController extends Controller
             abort(404, 'Bukti lampiran tidak ditemukan.');
         }
 
-        return Storage::disk('local')->download($report->evidence_path);
+        if (! Str::startsWith($report->evidence_path, 'private/evidence/')) {
+            abort(403, 'Jalur berkas tidak valid.');
+        }
+
+        return Storage::disk('local')->download($report->evidence_path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+        ]);
     }
 }

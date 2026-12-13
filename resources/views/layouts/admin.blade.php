@@ -7,92 +7,7 @@
     <title>@yield('title', 'Dashboard Verifikator HAM — LaporHAM')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-laporham.svg') }}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: '#131b2e',
-                        'navy-light': '#1e293b',
-                        crimson: '#bb0112',
-                        'crimson-dark': '#99000e',
-                        surface: '#f8fafc',
-                        'border-subtle': '#e2e8f0',
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-                    },
-                }
-            }
-        };
-    </script>
-
-    <style>
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background-color: #f8fafc;
-            color: #131b2e;
-        }
-        h1, h2, h3, h4, .font-display {
-            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-        }
-        .material-symbols-outlined {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-            vertical-align: middle;
-            user-select: none;
-        }
-        [data-reveal] {
-            opacity: 0;
-            transform: translateY(18px);
-            transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: opacity, transform;
-        }
-        [data-reveal][data-delay="100"] { transition-delay: 100ms; }
-        [data-reveal][data-delay="200"] { transition-delay: 200ms; }
-        [data-reveal][data-delay="300"] { transition-delay: 300ms; }
-        [data-reveal].is-revealed {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        @keyframes floatSlow {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-8px);
-            }
-        }
-        .animate-float-slow {
-            animation: floatSlow 5.5s ease-in-out infinite;
-        }
-        .hover-lift {
-            transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .hover-lift:hover {
-            transform: translateY(-4px);
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .animate-float-slow,
-            .animate-pulse {
-                animation: none !important;
-            }
-            [data-reveal] {
-                opacity: 1 !important;
-                transform: none !important;
-                transition: none !important;
-            }
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
 <body class="min-h-screen bg-surface text-navy antialiased selection:bg-crimson/15 selection:text-crimson">
@@ -103,8 +18,7 @@
     <div class="min-h-screen flex">
         <!-- Fixed Left Sidebar -->
         <aside id="admin-sidebar"
-               class="fixed inset-y-0 left-0 z-50 bg-[#131b2e] text-white flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out"
-               style="width: 17rem;">
+               class="fixed inset-y-0 left-0 z-50 w-[17rem] bg-[#131b2e] text-white flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
 
             <!-- Sidebar Brand -->
             <div class="h-20 px-6 flex items-center justify-between border-b border-white/10 shrink-0">
@@ -127,7 +41,7 @@
                 </button>
             </div>
 
-                        <!-- Admin Identity & MFA Status Card -->
+            <!-- Admin Identity & MFA Status Card -->
             <div class="px-4 pt-4 pb-2 shrink-0">
                 <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3">
                     <span class="w-9 h-9 rounded-lg bg-[#bb0112] text-white flex items-center justify-center shrink-0">
@@ -239,95 +153,57 @@
             </header>
 
             <!-- Floating Toast Notifications -->
-@if(session("success") || session("status") || session("error") || $errors->any())
-    <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none" role="status" aria-live="polite">
-        @if(session("success"))
-            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-emerald-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
-                <div class="flex-1 text-sm font-medium leading-snug">{{ session("success") }}</div>
-                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-            </div>
-        @endif
+            @if(session('success') || session('status') || session('error') || $errors->any())
+                <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none" role="status" aria-live="polite">
+                    @if(session('success'))
+                        <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-emerald-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                            <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                            <div class="flex-1 text-sm font-medium leading-snug">{{ session('success') }}</div>
+                            <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                        </div>
+                    @endif
 
-        @if(session("status"))
-            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-blue-200 text-blue-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">info</span>
-                <div class="flex-1 text-sm font-medium leading-snug">{{ session("status") }}</div>
-                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-            </div>
-        @endif
+                    @if(session('status'))
+                        <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-blue-200 text-blue-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                            <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">info</span>
+                            <div class="flex-1 text-sm font-medium leading-snug">{{ session('status') }}</div>
+                            <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                        </div>
+                    @endif
 
-        @if(session("error"))
-            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">error</span>
-                <div class="flex-1 text-sm font-medium leading-snug">{{ session("error") }}</div>
-                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-            </div>
-        @endif
+                    @if(session('error'))
+                        <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+                            <div class="flex-1 text-sm font-medium leading-snug">{{ session('error') }}</div>
+                            <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                        </div>
+                    @endif
 
-        @if($errors->any())
-            <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
-                <div class="flex-1 text-xs sm:text-sm">
-                    <p class="font-semibold mb-1">Periksa kembali data Anda:</p>
-                    <ul class="list-disc list-inside space-y-0.5 text-red-800">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                    @if($errors->any())
+                        <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                            <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+                            <div class="flex-1 text-xs sm:text-sm">
+                                <p class="font-semibold mb-1">Periksa kembali data Anda:</p>
+                                <ul class="list-disc list-inside space-y-0.5 text-red-800">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                        </div>
+                    @endif
                 </div>
-                <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-            </div>
-        @endif
-    </div>
-@endif
+            @endif
 
-<!-- Page Body -->
-<main class="flex-1 p-6">
-    @yield("content")
-</main>
+            <!-- Page Body -->
+            <main class="flex-1 p-6">
+                @yield('content')
+            </main>
         </div>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const sidebar = document.getElementById('admin-sidebar');
-            const backdrop = document.getElementById('admin-sidebar-backdrop');
-            const openBtn = document.getElementById('admin-sidebar-open');
-            const closeBtn = document.getElementById('admin-sidebar-close');
-
-            const toggleSidebar = (open) => {
-                if (!sidebar || !backdrop) return;
-                sidebar.classList.toggle('-translate-x-full', !open);
-                backdrop.classList.toggle('hidden', !open);
-            };
-
-            if (openBtn) openBtn.addEventListener('click', () => toggleSidebar(true));
-            if (closeBtn) closeBtn.addEventListener('click', () => toggleSidebar(false));
-            if (backdrop) backdrop.addEventListener('click', () => toggleSidebar(false));
-
-            // Global [data-reveal] IntersectionObserver with data-delay support
-            const revealEls = document.querySelectorAll('[data-reveal]');
-            if ('IntersectionObserver' in window && revealEls.length > 0) {
-                const observer = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            const delay = entry.target.dataset.delay;
-                            if (delay) {
-                                entry.target.style.transitionDelay = delay + 'ms';
-                            }
-                            entry.target.classList.add('is-revealed');
-                            observer.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.12 });
-                revealEls.forEach((el) => observer.observe(el));
-            } else {
-                revealEls.forEach((el) => el.classList.add('is-revealed'));
-            }
-        });
-    </script>
     @stack('scripts')
-<script src="{{ asset('js/ui-interactions.js') }}" defer></script>
+    <script src="{{ asset('js/ui-interactions.js') }}" defer></script>
 </body>
 </html>
