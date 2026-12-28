@@ -1,0 +1,52 @@
+# Environment & secrets
+.env
+.env.*
+
+# Version control & CI
+.git
+.github
+.gitignore
+.gitattributes
+
+# Dependencies & build artifacts (rebuilt cleanly in multi-stage build)
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+
+# Local runtime storage & logs
+storage/logs/*
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*
+
+# Local database dumps & backups
+*.sql
+**/*.sql
+*.sqlite*
+**/*.sqlite*
+*.dump
+**/*.dump
+*.bak
+**/*.bak
+
+# Tests, docs & local tooling
+tests
+phpunit.xml
+README.md
+docker-compose*
+
+# Editor & OS temporary files
+.DS_Store
+Thumbs.db
+.idea
+.vscode
+.editorconfig
+*.swp
+*.swo
+*~
+*.log
