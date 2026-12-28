@@ -1,22 +1,24 @@
+@php
+    $portfolioLocked = \App\Support\PortfolioLock::isEnabled();
+    $isHome = request()->routeIs('home');
+    $isReports = ! $portfolioLocked && request()->routeIs('reports.*');
+    $isAdminArea = ! $portfolioLocked && request()->routeIs('admin.*');
+    $isAdmin = ! $portfolioLocked && auth()->check() && auth()->user()->role === 'admin';
+    $isCitizen = ! $portfolioLocked && auth()->check() && in_array(auth()->user()->role, ['user', 'warga'], true);
+@endphp
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @unless($portfolioLocked)
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+    @endunless
     <title>@yield('title', 'LaporHAM — Portal Pengaduan HAM & Aspirasi Demokrasi')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-laporham.svg') }}">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-@php
-    $isHome = request()->routeIs('home');
-    $isReports = request()->routeIs('reports.*');
-    $isAdminArea = request()->routeIs('admin.*');
-    $isAdmin = auth()->check() && auth()->user()->role === 'admin';
-    $isCitizen = auth()->check() && in_array(auth()->user()->role, ['user', 'warga'], true);
-@endphp
 <body data-home-route="{{ $isHome ? '1' : '0' }}" class="min-h-screen flex flex-col bg-surface text-navy antialiased selection:bg-crimson/15 selection:text-crimson">
 
     <!-- Sticky Frosted-Glass Header -->
@@ -55,62 +57,66 @@
                     <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] w-0 opacity-0 rounded-full bg-[#bb0112] transition-all duration-300"></span>
                 </a>
 
-                @auth
-                    @if($isCitizen)
-                        <a href="{{ route('reports.index') }}"
-                           class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isReports ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
-                            <span>Laporan Saya</span>
-                            <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] rounded-full bg-[#bb0112] transition-all duration-300 {{ $isReports ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
-                        </a>
-                    @elseif($isAdmin)
-                        <a href="{{ route('admin.dashboard') }}"
-                           class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isAdminArea ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
-                            <span>Dashboard Admin</span>
-                            <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] rounded-full bg-[#bb0112] transition-all duration-300 {{ $isAdminArea ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
-                        </a>
-                    @endif
-                @endauth
+                @unless($portfolioLocked)
+                    @auth
+                        @if($isCitizen)
+                            <a href="{{ route('reports.index') }}"
+                               class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isReports ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                                <span>Laporan Saya</span>
+                                <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] rounded-full bg-[#bb0112] transition-all duration-300 {{ $isReports ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
+                            </a>
+                        @elseif($isAdmin)
+                            <a href="{{ route('admin.dashboard') }}"
+                               class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-1.5 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ $isAdminArea ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                                <span>Dashboard Admin</span>
+                                <span class="nav-indicator absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2.5px] rounded-full bg-[#bb0112] transition-all duration-300 {{ $isAdminArea ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
+                            </a>
+                        @endif
+                    @endauth
+                @endunless
             </nav>
 
             <!-- Right Auth Actions (Clean Typographic Buttons) -->
-            <div class="hidden md:flex items-center gap-3 shrink-0">
-                @guest
-                    <a href="{{ route('login') }}"
-                       class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-sm hover:shadow active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ request()->routeIs('login') ? 'ring-2 ring-[#131b2e]/20 bg-slate-100 border-[#131b2e]' : '' }}">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}"
-                       class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#99010f] shadow-sm shadow-[#bb0112]/25 hover:shadow-md hover:shadow-[#bb0112]/30 active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                        Daftar
-                    </a>
-                @endguest
-
-                @auth
-                    <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
-                        <a href="{{ route('profile.edit') }}"
-                           title="Pengaturan Profil"
-                           class="group min-h-[44px] inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border {{ request()->routeIs('profile.*') ? 'border-[#bb0112]/50 bg-red-50/60' : 'border-slate-300 bg-white' }} hover:border-[#131b2e] hover:bg-slate-50 shadow-sm active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                            <span class="w-7 h-7 rounded-lg bg-[#131b2e] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                                {{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                            </span>
-                            <span class="text-xs leading-tight hidden lg:block pr-0.5 text-left">
-                                <span class="block font-semibold text-[#131b2e] truncate max-w-[135px]">{{ auth()->user()->name }}</span>
-                                <span class="block text-[10px] uppercase tracking-wider text-slate-600">
-                                    {{ $isAdmin ? 'Admin Verifikator' : 'Warga' }}
-                                </span>
-                            </span>
+            @unless($portfolioLocked)
+                <div class="hidden md:flex items-center gap-3 shrink-0">
+                    @guest
+                        <a href="{{ route('login') }}"
+                           class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-sm hover:shadow active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 {{ request()->routeIs('login') ? 'ring-2 ring-[#131b2e]/20 bg-slate-100 border-[#131b2e]' : '' }}">
+                            Masuk
                         </a>
+                        <a href="{{ route('register') }}"
+                           class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#99010f] shadow-sm shadow-[#bb0112]/25 hover:shadow-md hover:shadow-[#bb0112]/30 active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                            Daftar
+                        </a>
+                    @endguest
 
-                        <form action="{{ route('logout') }}" method="POST" class="inline">
-                            @csrf
-                            <button type="submit"
-                                    class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-[#131b2e] bg-white hover:bg-red-50 hover:text-[#bb0112] border border-slate-300 hover:border-red-300 rounded-xl shadow-sm hover:shadow active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                                Keluar
-                            </button>
-                        </form>
-                    </div>
-                @endauth
-            </div>
+                    @auth
+                        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                            <a href="{{ route('profile.edit') }}"
+                               title="Pengaturan Profil"
+                               class="group min-h-[44px] inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border {{ request()->routeIs('profile.*') ? 'border-[#bb0112]/50 bg-red-50/60' : 'border-slate-300 bg-white' }} hover:border-[#131b2e] hover:bg-slate-50 shadow-sm active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                                <span class="w-7 h-7 rounded-lg bg-[#131b2e] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                    {{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
+                                </span>
+                                <span class="text-xs leading-tight hidden lg:block pr-0.5 text-left">
+                                    <span class="block font-semibold text-[#131b2e] truncate max-w-[135px]">{{ auth()->user()->name }}</span>
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-600">
+                                        {{ $isAdmin ? 'Admin Verifikator' : 'Warga' }}
+                                    </span>
+                                </span>
+                            </a>
+
+                            <form action="{{ route('logout') }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                        class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-[#131b2e] bg-white hover:bg-red-50 hover:text-[#bb0112] border border-slate-300 hover:border-red-300 rounded-xl shadow-sm hover:shadow active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                                    Keluar
+                                </button>
+                            </form>
+                        </div>
+                    @endauth
+                </div>
+            @endunless
 
             <!-- Mobile Menu Button (Animated Hamburger to X) -->
             <button type="button" id="mobile-menu-toggle"
@@ -126,6 +132,10 @@
             </button>
         </div>
     </header>
+
+    @if($portfolioLocked)
+        <x-portfolio-banner />
+    @endif
 
     <!-- Mobile Backdrop & Right Slide-Over Drawer -->
     <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-300 md:hidden"></div>
@@ -146,21 +156,23 @@
             </button>
         </div>
 
-        @auth
-            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80">
-                <div class="flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-xl bg-[#131b2e] text-white flex items-center justify-center text-sm font-bold shrink-0">
-                        {{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                    </span>
-                    <div class="min-w-0">
-                        <p class="text-sm font-bold text-[#131b2e] truncate">{{ auth()->user()->name }}</p>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider {{ $isAdmin ? 'text-[#bb0112]' : 'text-emerald-700' }}">
-                            {{ $isAdmin ? 'Admin Verifikator' : 'Warga Pelapor' }}
+        @unless($portfolioLocked)
+            @auth
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-[#131b2e] text-white flex items-center justify-center text-sm font-bold shrink-0">
+                            {{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
                         </span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-[#131b2e] truncate">{{ auth()->user()->name }}</p>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider {{ $isAdmin ? 'text-[#bb0112]' : 'text-emerald-700' }}">
+                                {{ $isAdmin ? 'Admin Verifikator' : 'Warga Pelapor' }}
+                            </span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        @endauth
+            @endauth
+        @endunless
 
         <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
             <p class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Navigasi Utama</p>
@@ -180,60 +192,64 @@
                 <span>Pilar Asta Cipta</span>
             </a>
 
-            @auth
-                <div class="pt-4 pb-1">
-                    <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Layanan Akun</p>
-                </div>
-                @if($isCitizen)
-                    <a href="{{ route('reports.index') }}"
-                       class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReports ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
-                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">assignment</span>
-                        <span>Laporan Saya</span>
+            @unless($portfolioLocked)
+                @auth
+                    <div class="pt-4 pb-1">
+                        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Layanan Akun</p>
+                    </div>
+                    @if($isCitizen)
+                        <a href="{{ route('reports.index') }}"
+                           class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReports ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">assignment</span>
+                            <span>Laporan Saya</span>
+                        </a>
+                    @elseif($isAdmin)
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isAdminArea ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
+                            <span>Dashboard Admin</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('profile.edit') }}"
+                       class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">manage_accounts</span>
+                        <span>Pengaturan Profil</span>
                     </a>
-                @elseif($isAdmin)
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isAdminArea ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
-                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
-                        <span>Dashboard Admin</span>
-                    </a>
-                @endif
-                <a href="{{ route('profile.edit') }}"
-                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all">
-                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">manage_accounts</span>
-                    <span>Pengaturan Profil</span>
-                </a>
-            @endauth
+                @endauth
+            @endunless
         </nav>
 
-        <div class="p-4 border-t border-slate-200 bg-slate-50/70 shrink-0">
-            @guest
-                <div class="grid grid-cols-2 gap-2.5">
-                    <a href="{{ route('login') }}"
-                       class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] transition-all">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}"
-                       class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#bb0112] hover:bg-[#99010f] shadow-sm transition-all">
-                        Daftar
-                    </a>
-                </div>
-            @endguest
+        @unless($portfolioLocked)
+            <div class="p-4 border-t border-slate-200 bg-slate-50/70 shrink-0">
+                @guest
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a href="{{ route('login') }}"
+                           class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] transition-all">
+                            Masuk
+                        </a>
+                        <a href="{{ route('register') }}"
+                           class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#bb0112] hover:bg-[#99010f] shadow-sm transition-all">
+                            Daftar
+                        </a>
+                    </div>
+                @endguest
 
-            @auth
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                            class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#bb0112] bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-all cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-                        <span>Keluar</span>
-                    </button>
-                </form>
-            @endauth
-        </div>
+                @auth
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                                class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#bb0112] bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-all cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                            <span>Keluar</span>
+                        </button>
+                    </form>
+                @endauth
+            </div>
+        @endunless
     </aside>
 
     <!-- Floating Toast Notifications -->
-    @if(session('success') || session('status') || session('error') || $errors->any())
+    @if(! $portfolioLocked && (session('success') || session('status') || session('error') || $errors->any()))
         <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none" role="status" aria-live="polite">
             @if(session('success'))
                 <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-emerald-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">

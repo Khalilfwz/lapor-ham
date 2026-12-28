@@ -21,6 +21,8 @@ class ReportController extends Controller
 
     public function index(): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         if (auth()->user()->role === 'admin') {
             abort(403, 'Akses ditolak: Akun Admin Verifikator tidak memiliki halaman pengaduan warga.');
         }
@@ -34,6 +36,8 @@ class ReportController extends Controller
 
     public function create(): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         if (\Illuminate\Support\Facades\Auth::user()?->role === 'admin') {
             abort(403, 'Akun Verifikator HAM tidak diperkenankan membuat pengaduan (Separation of Duties).');
         }
@@ -43,6 +47,8 @@ class ReportController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         if (\Illuminate\Support\Facades\Auth::user()?->role === 'admin') {
             abort(403, 'Akun Verifikator HAM tidak diperkenankan membuat pengaduan (Separation of Duties).');
         }
@@ -115,6 +121,8 @@ class ReportController extends Controller
 
     public function show(Request $request, int $id): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $report = Report::with(['user', 'histories.admin'])->findOrFail($id);
 
         if ($request->user()->cannot('view', $report)) {
@@ -134,6 +142,8 @@ class ReportController extends Controller
 
     public function downloadEvidence(Request $request, int $id): StreamedResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $report = Report::findOrFail($id);
 
         if ($request->user()->cannot('downloadEvidence', $report)) {

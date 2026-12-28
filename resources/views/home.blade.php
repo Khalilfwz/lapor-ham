@@ -3,6 +3,10 @@
 @section('title', 'LaporHAM — Portal Pengaduan HAM & Aspirasi Demokrasi')
 
 @section('content')
+    @php
+        $portfolioLocked = \App\Support\PortfolioLock::isEnabled();
+    @endphp
+
     <!-- DEEP NAVY HERO SECTION -->
     <section id="beranda" aria-labelledby="hero-heading" class="scroll-mt-24 relative w-full bg-[#131b2e] text-white overflow-hidden pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28 hero-grid-pattern">
         <!-- Ambient Institutional Glow -->
@@ -28,17 +32,26 @@
                     </p>
 
                     <div class="flex flex-wrap items-center gap-3.5 pt-2 w-full sm:w-auto">
-                        <a href="{{ route('reports.create') }}"
-                           class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-lg hover:shadow-xl active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
-                            <span>Buat Pengaduan Sekarang</span>
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                        </a>
+                        @if($portfolioLocked)
+                            <a href="#alur-pengaduan"
+                               class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-lg hover:shadow-xl active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
+                                <span>Lihat Alur Pengaduan</span>
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                            </a>
+                        @else
+                            <a href="{{ route('reports.create') }}"
+                               class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-lg hover:shadow-xl active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
+                                <span>Buat Pengaduan Sekarang</span>
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                            </a>
+                        @endif
 
-                        <a href="#alur-pengaduan"
+                        <a href="#pilar-asta-cipta"
                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white border border-slate-600 hover:border-slate-500 text-sm font-semibold active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
-                            <span class="material-symbols-outlined text-[20px] text-red-300" aria-hidden="true">play_circle</span>
-                            <span>Pelajari Alur</span>
+                            <span class="material-symbols-outlined text-[20px] text-red-300" aria-hidden="true">shield</span>
+                            <span>Pilar Asta Cipta</span>
                         </a>
                     </div>
 
@@ -131,7 +144,7 @@
                         <p class="text-xs text-slate-600">Pantau status penelaahan laporan secara transparan menggunakan kode tiket atau kata kunci.</p>
                     </div>
                 </div>
-                @if(($hasSearch ?? false) || ($searchInvalid ?? false))
+                @if(! $portfolioLocked && (($hasSearch ?? false) || ($searchInvalid ?? false)))
                     <a href="{{ route('home') }}"
                        class="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#bb0112] hover:text-[#99000e] hover:bg-red-50 rounded-lg transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 shrink-0">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
@@ -140,62 +153,76 @@
                 @endif
             </div>
 
-            <form action="{{ route('home') }}" method="GET" id="trackingForm" class="flex flex-col md:flex-row items-stretch gap-3">
-                <div class="relative flex-1 flex items-center">
-                    <label for="ticket-search-input" class="sr-only">Kode tiket atau kata kunci laporan</label>
-                    <span class="material-symbols-outlined text-slate-500 text-[20px] absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
-                    <input
-                        id="ticket-search-input"
-                        name="q"
-                        value="{{ $query ?? '' }}"
-                        maxlength="100"
-                        type="text"
-                        placeholder="Masukkan kode tiket atau kata kunci (contoh: LHM-2026-001)..."
-                        class="w-full min-h-[44px] h-11 pl-11 pr-4 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#131b2e] placeholder:text-slate-500 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus:border-[#131b2e] transition-all duration-200"
-                    />
+            @if($portfolioLocked)
+                <div class="p-4 sm:p-5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex items-start gap-3.5 text-slate-700">
+                    <span class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0" aria-hidden="true">
+                        <span class="material-symbols-outlined text-[20px]">lock</span>
+                    </span>
+                    <div>
+                        <p class="text-sm font-semibold text-[#131b2e]">Pencarian Tiket &amp; Pengajuan Aduan Dinonaktifkan</p>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            Untuk menjaga keamanan dan privasi pada pratinjau publik mode demo portofolio, formulir pencarian tiket, detail laporan, dan pengajuan aduan baru dinonaktifkan sementara.
+                        </p>
+                    </div>
                 </div>
+            @else
+                <form action="{{ route('home') }}" method="GET" id="trackingForm" class="flex flex-col md:flex-row items-stretch gap-3">
+                    <div class="relative flex-1 flex items-center">
+                        <label for="ticket-search-input" class="sr-only">Kode tiket atau kata kunci laporan</label>
+                        <span class="material-symbols-outlined text-slate-500 text-[20px] absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+                        <input
+                            id="ticket-search-input"
+                            name="q"
+                            value="{{ $query ?? '' }}"
+                            maxlength="100"
+                            type="text"
+                            placeholder="Masukkan kode tiket atau kata kunci (contoh: LHM-2026-001)..."
+                            class="w-full min-h-[44px] h-11 pl-11 pr-4 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm text-[#131b2e] placeholder:text-slate-500 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus:border-[#131b2e] transition-all duration-200"
+                        />
+                    </div>
 
-                <div class="w-full md:w-64 relative">
-                    <label for="ticket-category-select" class="sr-only">Kategori Kasus</label>
-                    <select
-                        id="ticket-category-select"
-                        name="category"
-                        class="w-full min-h-[44px] h-11 pl-3.5 pr-9 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] appearance-none cursor-pointer focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus:border-[#131b2e] transition-all duration-200"
-                    >
-                        <option value="all" @selected(($selectedCategory ?? 'all') === 'all')>Semua Kategori Kasus</option>
-                        <option value="Kebebasan Berpendapat & Berkumpul" @selected(($selectedCategory ?? 'all') === 'Kebebasan Berpendapat & Berkumpul')>Kebebasan Berpendapat &amp; Berkumpul</option>
-                        <option value="Hak atas Rasa Aman & Tempat Tinggal" @selected(($selectedCategory ?? 'all') === 'Hak atas Rasa Aman & Tempat Tinggal')>Hak atas Rasa Aman &amp; Tempat Tinggal</option>
-                        <option value="Diskriminasi & Intoleransi" @selected(($selectedCategory ?? 'all') === 'Diskriminasi & Intoleransi')>Diskriminasi &amp; Intoleransi</option>
-                        <option value="Penyalahgunaan Wewenang" @selected(($selectedCategory ?? 'all') === 'Penyalahgunaan Wewenang')>Penyalahgunaan Wewenang</option>
-                        <option value="Hak Sipil & Politik" @selected(($selectedCategory ?? 'all') === 'Hak Sipil & Politik')>Hak Sipil &amp; Politik</option>
-                    </select>
-                    <span class="material-symbols-outlined text-slate-500 text-[20px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">expand_more</span>
-                </div>
+                    <div class="w-full md:w-64 relative">
+                        <label for="ticket-category-select" class="sr-only">Kategori Kasus</label>
+                        <select
+                            id="ticket-category-select"
+                            name="category"
+                            class="w-full min-h-[44px] h-11 pl-3.5 pr-9 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl text-sm font-medium text-[#131b2e] appearance-none cursor-pointer focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus:border-[#131b2e] transition-all duration-200"
+                        >
+                            <option value="all" @selected(($selectedCategory ?? 'all') === 'all')>Semua Kategori Kasus</option>
+                            <option value="Kebebasan Berpendapat & Berkumpul" @selected(($selectedCategory ?? 'all') === 'Kebebasan Berpendapat & Berkumpul')>Kebebasan Berpendapat &amp; Berkumpul</option>
+                            <option value="Hak atas Rasa Aman & Tempat Tinggal" @selected(($selectedCategory ?? 'all') === 'Hak atas Rasa Aman & Tempat Tinggal')>Hak atas Rasa Aman &amp; Tempat Tinggal</option>
+                            <option value="Diskriminasi & Intoleransi" @selected(($selectedCategory ?? 'all') === 'Diskriminasi & Intoleransi')>Diskriminasi &amp; Intoleransi</option>
+                            <option value="Penyalahgunaan Wewenang" @selected(($selectedCategory ?? 'all') === 'Penyalahgunaan Wewenang')>Penyalahgunaan Wewenang</option>
+                            <option value="Hak Sipil & Politik" @selected(($selectedCategory ?? 'all') === 'Hak Sipil & Politik')>Hak Sipil &amp; Politik</option>
+                        </select>
+                        <span class="material-symbols-outlined text-slate-500 text-[20px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">expand_more</span>
+                    </div>
 
-                <button type="submit"
-                        class="min-h-[44px] h-11 px-6 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
-                    <span>Lacak Laporan</span>
-                </button>
-            </form>
+                    <button type="submit"
+                            class="min-h-[44px] h-11 px-6 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                        <span>Lacak Laporan</span>
+                    </button>
+                </form>
 
-            @if($searchInvalid ?? false)
-                <div role="alert" class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px] text-amber-700 shrink-0" aria-hidden="true">info</span>
-                    <span>Parameter pencarian tidak valid. Gunakan huruf, angka, spasi, atau tanda baca standar (maksimal 100 karakter).</span>
+                @if($searchInvalid ?? false)
+                    <div role="alert" class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px] text-amber-700 shrink-0" aria-hidden="true">info</span>
+                        <span>Parameter pencarian tidak valid. Gunakan huruf, angka, spasi, atau tanda baca standar (maksimal 100 karakter).</span>
+                    </div>
+                @endif
+
+                <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-600">
+                    <span class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px] text-[#bb0112]" aria-hidden="true">vpn_key</span>
+                        <span>Data pribadi pelapor (NIK &amp; telepon) disamarkan dari hasil pencarian publik.</span>
+                    </span>
                 </div>
             @endif
-
-            <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-600">
-                <span class="flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[16px] text-[#bb0112]" aria-hidden="true">vpn_key</span>
-                    <span>Data pribadi pelapor (NIK &amp; telepon) disamarkan dari hasil pencarian publik.</span>
-                </span>
-            </div>
         </div>
 
         <!-- SEARCH RESULTS -->
-        @if($hasSearch ?? false)
+        @if(! $portfolioLocked && ($hasSearch ?? false))
             <div class="mt-5 bg-white rounded-2xl border border-[#e2e8f0] p-5 sm:p-6 shadow-md" data-reveal>
                 <div class="flex items-center justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
                     <div>
@@ -423,11 +450,19 @@
                         Laporkan dugaan pelanggaran hak asasi manusia secara resmi untuk mendapatkan pendampingan dan tindak lanjut yang adil.
                     </p>
                 </div>
-                <a href="{{ route('reports.create') }}"
-                   class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-md hover:shadow-lg active:scale-[0.98] transition-all duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
-                    <span>Mulai Buat Pengaduan</span>
-                </a>
+                @if($portfolioLocked)
+                    <a href="#alur-pengaduan"
+                       class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-md hover:shadow-lg active:scale-[0.98] transition-all duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
+                        <span>Lihat Alur Pengaduan</span>
+                    </a>
+                @else
+                    <a href="{{ route('reports.create') }}"
+                       class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-md hover:shadow-lg active:scale-[0.98] transition-all duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131b2e]">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+                        <span>Mulai Buat Pengaduan</span>
+                    </a>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 pt-8 border-t border-slate-800">

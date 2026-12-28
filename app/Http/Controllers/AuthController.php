@@ -24,11 +24,15 @@ class AuthController extends Controller
 
     public function showLogin(): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -124,11 +128,15 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         return view('auth.register');
     }
 
     public function register(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -163,6 +171,8 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $user = Auth::user();
 
         if ($user) {
@@ -185,11 +195,15 @@ class AuthController extends Controller
 
     public function showForgotPassword(): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         return view('auth.forgot-password');
     }
 
     public function sendResetLink(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $validated = $request->validate([
             'email' => ['required', 'string', 'email'],
         ]);
@@ -230,6 +244,8 @@ class AuthController extends Controller
 
     public function showResetPassword(Request $request, string $token): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         return view('auth.reset-password', [
             'token' => $token,
             'email' => $request->query('email'),
@@ -238,6 +254,8 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email'],

@@ -16,6 +16,8 @@ class AdminController extends Controller
 {
     public function showMfa(Request $request): View|RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         if ($request->session()->get('admin_mfa_verified') === true) {
             return redirect()->route('admin.dashboard');
         }
@@ -49,6 +51,8 @@ class AdminController extends Controller
 
     public function verifyMfa(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $throttleKey = 'mfa-verify:' . Auth::id() . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
@@ -121,6 +125,8 @@ class AdminController extends Controller
 
     public function resendMfa(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $otpCode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $expiresAt = now()->addMinutes(5)->timestamp;
 
@@ -142,6 +148,8 @@ class AdminController extends Controller
 
     public function index(Request $request): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $stats = [
             'total' => Report::count(),
             'pending' => Report::where('status', 'pending')->count(),
@@ -175,6 +183,8 @@ class AdminController extends Controller
 
     public function updateStatus(Request $request, int $id): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $validated = $request->validate([
             'statusSelect' => ['required', 'in:pending,diproses,selesai,ditolak'],
             'followUpNotes' => ['required', 'string'],
@@ -207,6 +217,8 @@ class AdminController extends Controller
 
     public function securityLogs(Request $request): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $query = SecurityLog::with('user')->latest('created_at');
 
         if ($request->filled('event_type') && $request->event_type !== 'all') {
