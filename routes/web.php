@@ -11,8 +11,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/robots.txt', function () {
-    return response("User-agent: *\nDisallow:\n", 200)
-        ->header('Content-Type', 'text/plain; charset=UTF-8');
+    $body = \App\Support\PortfolioLock::isEnabled()
+        ? "User-agent: *\nDisallow: /\n"
+        : "User-agent: *\nDisallow:\n";
+
+    return response($body, 200)
+         ->header('Content-Type', 'text/plain; charset=UTF-8');
 })->name('robots');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

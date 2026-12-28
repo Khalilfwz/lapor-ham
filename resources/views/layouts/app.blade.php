@@ -14,6 +14,9 @@
     @unless($portfolioLocked)
         <meta name="csrf-token" content="{{ csrf_token() }}">
     @endunless
+    @if($portfolioLocked)
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     <title>@yield('title', 'LaporHAM — Portal Pengaduan HAM & Aspirasi Demokrasi')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-laporham.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
