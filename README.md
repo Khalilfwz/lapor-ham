@@ -1,109 +1,107 @@
-# LaporHAM — Platform Pengaduan Pelanggaran HAM & Aspirasi Publik
+# LaporHAM
 
-**LaporHAM** adalah aplikasi web *civic-tech* berbasis **Laravel** dan **PostgreSQL** yang dirancang untuk memfasilitasi pelaporan dugaan pelanggaran Hak Asasi Manusia (HAM) serta aspirasi publik secara aman, terstruktur, dan akuntabel. Proyek ini dikembangkan dalam rangka pemenuhan Tugas Akhir / Ujian Akhir Semester (UAS) dengan mengangkat tema **Asta Cipta: Penguatan Ideologi Pancasila, Demokrasi, dan Hak Asasi Manusia (HAM)** serta menerapkan standar keamanan aplikasi web **OWASP Top 10:2025**.
+Portal pengaduan dugaan pelanggaran HAM dan aspirasi demokrasi warga berbasis **Laravel 13**, dibangun sebagai proyek portofolio akademik dengan pendekatan **Secure SDLC**. Implementasi mencakup tiga pilar Asta Cita (Ideologi Pancasila, Demokrasi Partisipatif, dan Perlindungan HAM) serta arsitektur keamanan *fail-closed*.
 
----
+**Live Demo (Mode Terbatas):** [lapor-ham-production.up.railway.app](https://lapor-ham-production.up.railway.app)
 
-## 1. Fitur Utama & Pemisahan Peran (*Separation of Duties*)
-
-Aplikasi memisahkan hak akses dan alur kerja secara ketat antara **Warga Pelapor (`warga`)** dan **Admin Verifikator (`admin`)**:
-
-* **Portal Publik & Informasi:** Halaman beranda informatif mengenai alur pengaduan, pilar Asta Cipta, serta jaminan kerahasiaan identitas pelapor.
-* **Portal Warga Pelapor (`role: warga`):**
-  * Registrasi & autentikasi dengan kebijakan kata sandi kuat dan indikator kekuatan sandi *real-time*.
-  * Pengajuan laporan pengaduan lengkap dengan kategori kasus, kronologi kejadian, dan unggahan bukti pendukung (`JPG`, `JPEG`, `PNG`, `PDF` maks. 2 MB) ke penyimpanan privat.
-  * Pelacakan status tiket secara real-time (`Menunggu`, `Diproses`, `Selesai`, `Ditolak`) beserta linimasa catatan tindak lanjut dari verifikator.
-  * Manajemen profil, pembaruan kata sandi, dan penghapusan akun mandiri.
-* **Workspace Admin Verifikator (`role: admin`):**
-  * Autentikasi berlapis dengan **Multi-Factor Authentication (MFA)** berbasis OTP 6 digit sebelum mengakses panel admin.
-  * Dashboard verifikasi pengaduan dengan filter pencarian/status/kategori, ringkasan kasus, tautan kronologi lengkap, serta pembaruan status dan catatan tindak lanjut.
-  * **Log Keamanan (SIEM):** Pemantauan aktivitas mencurigakan seperti percobaan login gagal, *lockout*, dan pelanggaran otorisasi (`403`).
-  * **Strict Separation of Duties:** Akun `admin` diblokir dari rute pembuatan maupun daftar pengaduan warga (`/laporan-saya` dan `/laporan/buat`).
+> **Status Pratinjau Publik — Mode Demo Portofolio:** Seluruh fitur autentikasi, pengajuan aduan, unggah bukti, pelacakan tiket, dan panel admin sengaja dinonaktifkan pada deployment publik. Halaman beranda menampilkan statistik `0` karena database demo dibiarkan steril. Jangan memasukkan NIK, nomor telepon, atau laporan asli pada pratinjau publik.
 
 ---
 
-## 2. Arsitektur & Teknologi
+## Fitur Utama
 
-* **Backend Framework:** Laravel 11 (PHP 8.3+)
-* **Database:** PostgreSQL 18 (dengan kolom sensitif `nik` dan `phone` terenkripsi menggunakan `AES-256` Laravel Encrypted Casting)
-* **Frontend:** Blade Template, Tailwind CSS, serta eksternal JavaScript (`public/js/password-strength.js`) untuk kepatuhan terhadap **Content-Security-Policy (CSP)** ketat
-* **Security Auditing & Testing:** OWASP ZAP (Automated Scan & Manual Proxy Explore) dan `composer audit`
-
----
-
-## 3. Struktur Repository & Branch Git
-
-Repository ini menyimpan rekam jejak pengembangan dari versi rentan hingga versi teramankan:
-
-* `v1-vulnerable` — Versi awal aplikasi fungsional yang memiliki 10 kategori celah keamanan OWASP Top 10:2025 sebagai *baseline* pengujian.
-* `v2-patched` — Versi hasil remediasi seluruh celah keamanan (A01–A10), penambahan MFA admin, enkripsi data sensitif, dan logging keamanan.
-* `v2.1-ui-polish` — Penyempurnaan antarmuka *civic-tech*, kepatuhan CSP ketat tanpa *inline script*, dan penguatan *Separation of Duties*.
-* `master` — Branch utama stabil yang menggabungkan seluruh fitur, mitigasi keamanan, pemolesan UI, dan artefak pengujian pada folder `evidence/`.
-
-```text
-lapor-ham/
-├── app/                    # Controller, Model, Policy, Middleware keamanan
-├── database/               # Migrations & Seeders (akun default & data uji)
-├── evidence/               # Artefak bukti pengujian OWASP ZAP & manual
-│   ├── before/             # Screenshot, log, & laporan ZAP pada v1-vulnerable
-│   └── after/              # Screenshot, log, & laporan ZAP setelah patching
-├── public/
-│   ├── images/             # Aset logo SVG kustom LaporHAM
-│   └── js/                 # Skrip eksternal lolos CSP (password-strength.js)
-├── resources/views/        # Template Blade (Publik, Auth, Portal Warga, Admin, Errors)
-└── routes/web.php          # Definisi rute & middleware otorisasi
----
-
-## 4. Panduan Instalasi & Menjalankan di Lokal
-
-### Prasyarat Sistem
-- PHP >= 8.3 dengan ekstensi `pgsql`, `pdo_pgsql`, `mbstring`, `xml`, `curl`, `zip`, `bcmath`, `openssl`
-- Composer
-- PostgreSQL >= 15
-- Node.js & NPM (opsional, untuk kompilasi aset Vite bila diperlukan)
-
-### Langkah Instalasi
-
-1. **Clone Repository 1. **Masuk ke Direktori Proyek & Install Dependensi** Install Dependensi**
-   ```bash
-   git clone https://github.com/Khalilfwz/lapor-ham.git lapor-ham
-   cd lapor-ham
-   composer install
+* **Beranda Publik & Edukasi Asta Cita:** Menyajikan ringkasan tiga pilar (Ideologi Pancasila, Demokrasi Partisipatif, Perlindungan HAM) serta alur pelaporan empat tahap (Tulis Laporan & Bukti, Verifikasi Independen, Investigasi & Mediasi, Pantau Tindak Lanjut).
+* **Pengaduan & Pelacakan Tiket** *(nonaktif saat Portfolio Lock)*: Pengajuan laporan baru, daftar riwayat laporan milik pengguna, detail status tiket, dan pengunduhan berkas bukti melalui controller terotorisasi tanpa mengekspos jalur penyimpanan lokal.
+* **Autentikasi & Manajemen Akun** *(nonaktif saat Portfolio Lock)*: Registrasi, login/logout, lupa serta reset kata sandi berbasis token, dan pengelolaan profil serta kata sandi.
+* **Panel Admin & Audit Keamanan** *(nonaktif saat Portfolio Lock)*: Dashboard pengelolaan laporan, pembaruan status tindak lanjut, autentikasi multi-faktor (MFA) admin dengan opsi kirim ulang kode, serta halaman log aktivitas keamanan.
 
 ---
 
-## 5. Akun Pengujian Default (*Database Seeder*)
+## Arsitektur Keamanan & Secure SDLC
 
-Gunakan kredensial berikut untuk menguji alur **Admin Verifikator** maupun **Warga Pelapor**:
+| Lapisan | Implementasi | Tujuan |
+| --- | --- | --- |
+| **Fail-Closed Portfolio Lock** | Middleware global `EnforcePortfolioLock`, `App\Support\PortfolioLock`, dan `config/portfolio.php` | Mengunci seluruh metode dan rute non-publik secara default di luar environment `local` dan `testing`, hanya mengizinkan `GET`/`HEAD` ke `/`, `/up`, dan `/robots.txt`. |
+| **Anti-Enumerasi** | Respons seragam HTTP `404` (`{"message": ""}` untuk klien JSON) | Menyamakan respons rute terkunci dengan rute yang tidak ada agar tidak membocorkan daftar endpoint. |
+| **Security Headers** | `SecurityHeadersMiddleware` | Menerapkan CSP ketat (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `upgrade-insecure-requests`), `Strict-Transport-Security: max-age=31536000` (khusus produksi + HTTPS), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, dan `Permissions-Policy` (`geolocation=()` saat terkunci). |
+| **Pencegahan Indexing** | Header `X-Robots-Tag: noindex, nofollow` dan `robots.txt` (`Disallow: /`) | Mencegah mesin pencari mengindeks deployment demo publik. |
+| **Trusted Proxy Hardening** | `config/proxy.php` dan blok `$app->booted()` di `bootstrap/app.php` | Default `null` (*fail-closed*). Bitmask header hanya mempercayai `X-Forwarded-For`, `X-Forwarded-Proto`, dan `X-Forwarded-Port` dengan sengaja mengecualikan `X-Forwarded-Host` untuk mencegah *Host header injection*. |
+| **Kontrol Aplikasi & Session** | Middleware `EnsureAdminRole`, `EnsureAdminMfaVerified`, `SecurityLogger`, dan penanganan `ThrottleRequestsException` (HTTP `429`) | Membatasi hak akses admin, mencatat pelanggaran batas permintaan (`RATE_LIMIT_EXCEEDED`), serta menjaga cookie session dengan flag `Secure`, `HttpOnly`, dan `SameSite=Lax`. |
+| **Hardening Nginx & Container** | `fastcgi_param HTTP_PROXY ""`, `fastcgi_hide_header X-Powered-By`, dan tanpa rute sajian storage lokal | Mitigasi *httpoxy*, mencegah kebocoran versi server, dan memblokir akses langsung ke berkas privat (`/.env`, `/.git/HEAD`). |
 
-| Peran | Nama Akun | Email | Kata Sandi | Keterangan |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin Verifikator** | Admin Verifikator HAM | `admin@laporham.id` | `AdminHam#2026` | Memerlukan verifikasi kode OTP 6 digit pada `/admin/mfa` setelah login. |
-| **Warga Pelapor 1** | Budi Santoso | `warga1@laporham.id` | `WargaHam#2026` | Memiliki data laporan awal untuk pengujian pelacakan & isolasi data (IDOR). |
-| **Warga Pelapor 2** | Siti Aminah | `warga2@laporham.id` | `WargaHam#2026` | Digunakan untuk menguji isolasi akses antar pelapor. |
-
-*(Catatan: Untuk kebutuhan demonstrasi lokal tanpa SMTP eksternal, kode OTP MFA admin dan tautan pemulihan kata sandi ditampilkan pada panel simulasi sesi / `storage/logs/laravel.log`).*
-
----
-
-## 6. Ringkasan Implementasi Keamanan (OWASP Top 10:2025)
-
-| Kode | Kategori OWASP Top 10:2025 | Mitigasi yang Diterapkan pada LaporHAM |
-| :--- | :--- | :--- |
-| **A01:2025** | Broken Access Control | Penerapan `ReportPolicy`, pengecekan kepemilikan tiket, middleware peran, serta *Separation of Duties* ketat antara `admin` dan `warga`. |
-| **A02:2025** | Security Misconfiguration | Menonaktifkan `APP_DEBUG=false` dan menambahkan global HTTP Security Headers (`CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`). |
-| **A03:2025** | Software Supply Chain Failures | Audit berkala menggunakan `composer audit` dan penguncian versi dependensi melalui `composer.lock`. |
-| **A04:2025** | Cryptographic Failures | Hashing kata sandi menggunakan Bcrypt serta enkripsi `AES-256` (`encrypted` cast) pada kolom `nik` dan `phone` di PostgreSQL. |
-| **A05:2025** | Injection (SQLi & XSS) | Menggunakan *parameter binding* Eloquent ORM untuk pencarian/filter dan *auto-escaping* Blade `{{ ... }}` untuk mencegah Stored XSS. |
-| **A06:2025** | Insecure Design | Pembatasan laju pengiriman pengaduan (`throttle:5,1`) dan *anti-enumeration* pada fitur lupa kata sandi. |
-| **A07:2025** | Authentication Failures | Kebijakan kata sandi kompleks (`min:8`, huruf besar/kecil, angka), pembatasan percobaan login (*rate limiting* / *backoff*), dan MFA OTP 6 digit bagi admin. |
-| **A08:2025** | Software or Data Integrity Failures | Validasi ketat tipe file & MIME (`mimes:jpg,jpeg,png,pdf`, maks. 2 MB), penamaan file acak, dan penyimpanan pada disk privat di luar `public/`. |
-| **A09:2025** | Security Logging & Alerting Failures | Pencatatan terstruktur seluruh peristiwa keamanan (login gagal, pelanggaran `403`, verifikasi MFA) ke database `security_logs` & dashboard SIEM. |
-| **A10:2025** | Mishandling of Exceptional Conditions | Penanganan pengecualian terpusat dengan halaman error kustom (`403`, `404`, `429`, `500`) tanpa membocorkan *stack trace* internal. |
+Saat `PortfolioLock` dimatikan pada environment non-publik, `SecurityHeadersMiddleware` membuka `connect-src 'self' https://nominatim.openstreetmap.org` dan `geolocation=(self)` untuk mendukung fitur lokasi pelaporan.
 
 ---
 
-## 7. Tim Pengembang
+## Tech Stack
 
-- **Khalil Fawwaz Assadel** — *Full-Stack Developer, Security Analyst & System Documentation*
-- **Toni Valentino Oenarta** — *Quality Assurance Tester, Demo & Presentation*
+* **Backend:** PHP 8.x, Laravel 13
+* **Ekstensi PHP Terverifikasi:** `PDO`, `pdo_pgsql`, `pdo_sqlite`, `pgsql`, `bcmath`, `intl`, `zip`
+* **Container & Web Server:** Docker, Nginx, PHP-FPM
+* **Hosting & Deployment:** Railway PaaS (auto-deploy dari branch `master`)
+* **Testing:** PHPUnit / `php artisan test`
+
+---
+
+## Menjalankan Secara Lokal
+
+Gunakan environment `APP_ENV=local` agar seluruh fitur aktif untuk pengujian dengan data fiktif (kompatibel di WSL Ubuntu, Linux, atau Laragon):
+
+```bash
+git clone [https://github.com/Khalilfwz/lapor-ham.git](https://github.com/Khalilfwz/lapor-ham.git)
+cd lapor-ham
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan test
+php artisan serve
+```
+
+Jika mengembangkan atau memodifikasi aset frontend secara lokal, jalankan `npm install && npm run build` (aset produksi hasil build tersimpan di `public/build`). Pastikan `TRUSTED_PROXIES` dibiarkan kosong saat dijalankan di lokal tanpa reverse proxy agar perilaku *fail-closed* tetap aktif.
+
+---
+
+## Konfigurasi Produksi (Railway)
+
+| Variabel | Nilai pada Demo Publik | Keterangan |
+| --- | --- | --- |
+| `APP_ENV` | `production` | Mengaktifkan kebijakan produksi termasuk HSTS dan `upgrade-insecure-requests`. |
+| `APP_KEY` | String `base64:...` (32 byte) | Disimpan privat di secret manager/vault, tidak pernah di-commit ke repositori. |
+| `PORTFOLIO_LOCK_MODE` | `true` (atau kosong) | Default mengunci otomatis untuk semua `APP_ENV` selain `local` dan `testing`. |
+| `TRUSTED_PROXIES` | `*` | Diperlukan di belakang edge proxy Railway agar `\$request->isSecure()` dan HSTS aktif; jangan diekspos tanpa proxy platform. |
+| `SESSION_DRIVER` | `cookie` | Digunakan sementara selama demo stateless tanpa autentikasi. |
+| `CACHE_STORE` | `file` | Digunakan sementara pada container demo satu replika. |
+
+Perubahan variabel environment di Railway memerlukan redeploy karena konfigurasi di-cache saat container dijalankan.
+
+---
+
+## Pengujian & Verifikasi
+
+* **Automated Test Suite (`php artisan test`):** `33 passed (145 assertions)`, mencakup:
+  * `PortfolioLockTest`: memverifikasi allowlist `GET`/`HEAD`, pemblokiran seluruh endpoint sensitif lintas metode HTTP dengan status `404` beserta security headers, penyembunyian tautan sensitif di beranda, serta pembukaan rute autentikasi saat lock nonaktif.
+  * `ProductionHardeningTest`: memverifikasi `robots.txt`, CSP/headers mode terkunci vs terbuka, tidak terdaftarnya rute sajian storage lokal, konfigurasi channel `SecurityLogger`, dan pengecualian `X-Forwarded-Host`.
+* **Verifikasi Deployment Langsung:**
+  * 28 pengujian endpoint aplikasi lintas metode (`GET`, `POST`, `PATCH`, `DELETE`) dan variasi ID integer/UUID seluruhnya mengembalikan `404` seragam.
+  * Percobaan *path normalization* dan *front-controller bypass* (`/index.php/...`, percent-encoding, double slash, trailing slash) mengembalikan `404`.
+  * Akses berkas sensitif (`/.env`, `/.env.example`, `/.git/HEAD`) mengembalikan `403`, dan berkas akar proyek lainnya mengembalikan `404`.
+  * Header `HTTP/2 200`, redirect HTTP ke HTTPS (`301`), `Strict-Transport-Security`, CSP, `Permissions-Policy`, dan `X-Robots-Tag` terverifikasi aktif di URL produksi.
+
+---
+
+## Prasyarat Sebelum Mengaktifkan Fitur Penuh
+
+Untuk mengubah aplikasi ini dari pratinjau portofolio terkunci menjadi layanan penuh yang siap menerima pengguna, komponen berikut wajib disiapkan terlebih dahulu:
+
+1. **Database Persisten:** Menghubungkan instance PostgreSQL permanen, menjalankan migrasi, dan menyiapkan strategi backup.
+2. **Session & Cache Terpusat:** Memindahkan `SESSION_DRIVER` dan `CACHE_STORE` dari `cookie`/`file` ke `database` atau `redis` agar sesi dapat dicabut dari sisi server dan rate limit tidak ter-reset saat redeploy.
+3. **Layanan Email (SMTP):** Mengonfigurasi SMTP produksi untuk pengiriman kode MFA admin dan tautan reset kata sandi.
+4. **Object Storage Privat:** Menyimpan berkas bukti laporan pada storage kompatibel S3 atau volume persisten privat, dengan akses unduh tetap melalui controller terotorisasi.
+5. **Tata Kelola Data & Akses:** Menetapkan kebijakan retensi/privasi data pelapor, prosedur rotasi kunci dengan `APP_PREVIOUS_KEYS`, serta pembatasan akses staging (mis. Basic Auth atau Cloudflare Access) apabila digunakan untuk demo terbatas.
+
+---
+
+## Pembuat
+
+Dikembangkan oleh **Khalil Fawwaz Assadel** ([@Khalilfwz](https://github.com/Khalilfwz)).
