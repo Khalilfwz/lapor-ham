@@ -1,7 +1,8 @@
 <?php
 
 $rawLockMode = env('PORTFOLIO_LOCK_MODE');
-$defaultLocked = strtolower(trim((string) env('APP_ENV', 'production'))) === 'production';
+$appEnv = strtolower(trim((string) env('APP_ENV', 'production')));
+$defaultLocked = ! in_array($appEnv, ['local', 'testing'], true);
 
 return [
     'locked' => ($rawLockMode === null || (is_string($rawLockMode) && trim($rawLockMode) === ''))
