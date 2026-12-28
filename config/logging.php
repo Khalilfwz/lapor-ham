@@ -5,6 +5,11 @@ use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
 
+$securityChannels = array_values(array_filter(
+    array_map('trim', explode(',', (string) env('LOG_SECURITY_CHANNELS', 'security_file'))),
+    static fn (string $channel): bool => $channel !== ''
+));
+
 return [
 
     /*
@@ -51,13 +56,18 @@ return [
     */
 
     'channels' => [
-
-        'security' => [
+        'security_file' => [
             'driver' => 'single',
             'path' => storage_path('logs/security.log'),
             'level' => 'info',
         ],
-        
+
+        'security' => [
+            'driver' => 'stack',
+            'channels' => $securityChannels !== [] ? $securityChannels : ['security_file'],
+            'ignore_exceptions' => false,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),
