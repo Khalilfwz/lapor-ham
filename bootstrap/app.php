@@ -19,7 +19,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
          health: '/up',
      )
      ->withMiddleware(function (Middleware $middleware): void {
-         $middleware->append([
+        $middleware->trustProxies(at: '*');
+         
+        $middleware->append([
              SecurityHeadersMiddleware::class,
              EnforcePortfolioLock::class,
          ]);
