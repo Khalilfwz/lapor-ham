@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use App\Support\PortfolioLock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -29,6 +30,21 @@ class HomeController extends Controller
      */
     public function index(Request $request): View
     {
+        if (PortfolioLock::isEnabled()) {
+            return view('home', [
+                'searchResults' => collect(),
+                'stats' => [
+                    'total' => 0,
+                    'diproses' => 0,
+                    'selesai' => 0,
+                ],
+                'query' => '',
+                'selectedCategory' => 'all',
+                'hasSearch' => false,
+                'searchInvalid' => false,
+            ]);
+        }
+
         $validator = Validator::make($request->query(), [
             'q' => [
                 'nullable',

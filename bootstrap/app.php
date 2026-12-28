@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforcePortfolioLock;
 use App\Http\Middleware\EnsureAdminMfaVerified;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\SecurityHeadersMiddleware;
@@ -17,7 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->append(SecurityHeadersMiddleware::class);
+        $middleware->append([
+            SecurityHeadersMiddleware::class,
+            EnforcePortfolioLock::class,
+        ]);
 
         $middleware->alias([
             'admin' => EnsureAdminRole::class,

@@ -15,6 +15,8 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         return view('profile.edit', [
             'user' => $request->user(),
         ]);
@@ -22,6 +24,8 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $user = $request->user();
 
         $validated = $request->validate([
@@ -37,6 +41,8 @@ class ProfileController extends Controller
 
     public function updatePassword(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
@@ -60,8 +66,10 @@ class ProfileController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
+
         $request->validateWithBag('userDeletion', [
-        'current_password' => ['required', 'current_password'],
+            'current_password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
@@ -81,7 +89,7 @@ class ProfileController extends Controller
         // Kirim null untuk $userId agar tidak bentrok dengan FK saat row user dihapus
         SecurityLogger::log(
             'ACCOUNT_DELETED',
-            "Akun pengguna {$user->name} ({$userEmail}, ID: {$userId}) dihapus secara permanen oleh pemilik akun.", 
+            "Akun pengguna {$user->name} ({$userEmail}, ID: {$userId}) dihapus secara permanen oleh pemilik akun.",
             null,
             $userEmail,
             $request->ip()
