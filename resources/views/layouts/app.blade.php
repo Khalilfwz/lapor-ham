@@ -2,10 +2,12 @@
     $portfolioLocked = \App\Support\PortfolioLock::isEnabled();
     $currentLocale = app()->getLocale() === 'en' ? 'en' : 'id';
     $isEn = $currentLocale === 'en';
+    $langQuery = $isEn ? ['lang' => 'en'] : [];
     $langQueryBase = $portfolioLocked ? [] : \Illuminate\Support\Arr::except(request()->query(), ['lang']);
-    $idUrl = url()->current() . ($langQueryBase !== [] ? '?' . http_build_query($langQueryBase) : '');
-    $enUrl = url()->current() . '?' . http_build_query(array_merge($langQueryBase, ['lang' => 'en']));
-    $homeHref = $isEn ? route('home', ['lang' => 'en']) : route('home');
+    $currentBaseUrl = request()->url();
+    $idUrl = $currentBaseUrl . ($langQueryBase !== [] ? '?' . http_build_query($langQueryBase) : '');
+    $enUrl = $currentBaseUrl . '?' . http_build_query(array_merge($langQueryBase, ['lang' => 'en']));
+    $homeHref = route('home', $langQuery);
 
     $isHome = request()->routeIs('home');
     $isReports = ! $portfolioLocked && request()->routeIs('reports.*');
@@ -107,14 +109,14 @@
                 @unless($portfolioLocked)
                     <div class="flex items-center gap-3 shrink-0 pl-4 border-l border-[#E2E8F0]">
                         @guest
-                            <a href="{{ route('login') }}"
-                               class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] hover:bg-slate-50 shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('login') ? 'ring-2 ring-[#0F172A]/20 bg-slate-100 border-[#0F172A]' : '' }}">
-                                {{ __('home.nav.login') }}
-                            </a>
-                            <a href="{{ route('register') }}"
-                               class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#DC2626] border border-[#B91C1C] hover:bg-[#B91C1C] shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2">
-                                {{ __('home.nav.register') }}
-                            </a>
+                            <a href="{{ route('login', $langQuery) }}"
+                                class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] hover:bg-slate-50 shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('login') ? 'ring-2 ring-[#0F172A]/20 bg-slate-100 border-[#0F172A]' : '' }}">
+                                 {{ __('home.nav.login') }}
+                             </a>
+                            <a href="{{ route('register', $langQuery) }}"
+                                class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#DC2626] border border-[#B91C1C] hover:bg-[#B91C1C] shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('register') ? 'ring-2 ring-[#DC2626]/30 ring-offset-1' : '' }}">
+                                 {{ __('home.nav.register') }}
+                             </a>
                         @endguest
 
                         @auth
@@ -285,19 +287,19 @@
             @unless($portfolioLocked)
                 @guest
                     <div class="grid grid-cols-2 gap-2.5">
-                        <a href="{{ route('login') }}"
-                           class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] transition-all">
-                            {{ __('home.nav.login') }}
+                        <a href="{{ route('login', $langQuery) }}"
+                            class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] transition-all">
+                             {{ __('home.nav.login') }}
                         </a>
-                        <a href="{{ route('register') }}"
-                           class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] shadow-xs transition-all">
-                            {{ __('home.nav.register') }}
+                        <a href="{{ route('register', $langQuery) }}"
+                            class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] shadow-xs transition-all">
+                             {{ __('home.nav.register') }}
                         </a>
                     </div>
                 @endguest
 
                 @auth
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout', $langQuery) }}" method="POST">
                         @csrf
                         <button type="submit"
                                 class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#B91C1C] bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-all cursor-pointer">
@@ -310,49 +312,67 @@
         </div>
     </aside>
 
-    <!-- Floating Toast Notifications -->
-    @if(! $portfolioLocked && (session('success') || session('status') || session('error') || $errors->any()))
-        <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none" role="status" aria-live="polite">
-            @if(session('success'))
-                <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-emerald-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                    <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
-                    <div class="flex-1 text-sm font-medium leading-snug">{{ session('success') }}</div>
-                    <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-                </div>
-            @endif
-
-            @if(session('status'))
-                <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-blue-200 text-blue-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                    <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">info</span>
-                    <div class="flex-1 text-sm font-medium leading-snug">{{ session('status') }}</div>
-                    <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                    <span class="material-symbols-outlined text-[#DC2626] text-[20px] mt-0.5 shrink-0" aria-hidden="true">error</span>
-                    <div class="flex-1 text-sm font-medium leading-snug">{{ session('error') }}</div>
-                    <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div data-toast class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
-                    <span class="material-symbols-outlined text-[#DC2626] text-[20px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
-                    <div class="flex-1 text-xs sm:text-sm">
-                        <p class="font-semibold mb-1">Periksa kembali data Anda:</p>
-                        <ul class="list-disc list-inside space-y-0.5 text-red-800">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+    <!-- Global Alert & Toast Notifications (dinonaktifkan di halaman Auth; dirender inline di kolom kanan) -->
+    @unless($portfolioLocked || View::hasSection('hide_global_alerts') || request()->routeIs('login', 'register', 'password.request', 'password.reset'))
+        @if(session('success') || session('status') || session('warning') || session('error') || $errors->any())
+            <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none">
+                @if(session('success'))
+                    <div data-toast role="status" aria-live="polite" class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-emerald-200 text-emerald-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                        <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                        <div class="flex-1 text-sm font-medium leading-snug">
+                            <span class="sr-only">{{ __('home.alerts.success_label') }}: </span>{{ session('success') }}
+                        </div>
+                        <button type="button" data-toast-close aria-label="{{ __('home.alerts.dismiss') }}" class="min-w-[44px] min-h-[44px] -my-2.5 -mr-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-lg leading-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">&times;</button>
                     </div>
-                    <button type="button" data-toast-close aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer">&times;</button>
-                </div>
-            @endif
-        </div>
-    @endif
+                @endif
+
+                @if(session('status'))
+                    <div data-toast role="status" aria-live="polite" class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-blue-200 text-blue-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                        <span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">info</span>
+                        <div class="flex-1 text-sm font-medium leading-snug">
+                            <span class="sr-only">{{ __('home.alerts.status_label') }}: </span>{{ session('status') }}
+                        </div>
+                        <button type="button" data-toast-close aria-label="{{ __('home.alerts.dismiss') }}" class="min-w-[44px] min-h-[44px] -my-2.5 -mr-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-lg leading-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">&times;</button>
+                    </div>
+                @endif
+
+                @if(session('warning'))
+                    <div data-toast role="status" aria-live="polite" class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-amber-200 text-amber-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                        <span class="material-symbols-outlined text-amber-600 text-[20px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+                        <div class="flex-1 text-sm font-medium leading-snug">
+                            <span class="sr-only">{{ __('home.alerts.warning_label') }}: </span>{{ session('warning') }}
+                        </div>
+                        <button type="button" data-toast-close aria-label="{{ __('home.alerts.dismiss') }}" class="min-w-[44px] min-h-[44px] -my-2.5 -mr-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-lg leading-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">&times;</button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div data-toast role="alert" aria-live="assertive" class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                        <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+                        <div class="flex-1 text-sm font-medium leading-snug">
+                            <span class="sr-only">{{ __('home.alerts.error_label') }}: </span>{{ session('error') }}
+                        </div>
+                        <button type="button" data-toast-close aria-label="{{ __('home.alerts.dismiss') }}" class="min-w-[44px] min-h-[44px] -my-2.5 -mr-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-lg leading-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">&times;</button>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div data-toast role="alert" aria-live="assertive" class="w-full pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-red-200 text-red-950 shadow-xl transition-all duration-300 ease-out -translate-y-6 opacity-0">
+                        <span class="material-symbols-outlined text-[#bb0112] text-[20px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+                        <div class="flex-1 text-xs sm:text-sm">
+                            <p class="font-semibold mb-1">{{ __('home.alerts.validation_heading') }}</p>
+                            <ul class="list-disc list-inside space-y-0.5 text-red-800">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        <button type="button" data-toast-close aria-label="{{ __('home.alerts.dismiss') }}" class="min-w-[44px] min-h-[44px] -my-2.5 -mr-2.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-lg leading-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112]">&times;</button>
+                    </div>
+                @endif
+            </div>
+        @endif
+    @endunless
 
     <!-- Main Content -->
     <main class="flex-1">

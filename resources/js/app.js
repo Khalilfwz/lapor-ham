@@ -1,4 +1,5 @@
 import './scroll-spy';
+import './password-toggle';
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Admin Sidebar Drawer (layouts/admin)
@@ -37,48 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
         revealEls.forEach((el) => el.classList.add('is-revealed'));
     }
 
-    // 3. Scroll-spy for home anchor links (reads data-home-route="1" on body)
-    const isHomeRoute = document.body.dataset.homeRoute === '1';
-    const navLinks = document.querySelectorAll('.nav-link[data-nav-target]');
-    if (isHomeRoute && navLinks.length > 0) {
-        const sections = Array.from(navLinks)
-            .map((link) => document.getElementById(link.dataset.navTarget))
-            .filter(Boolean);
-
-        const setActiveNav = (targetId) => {
-            navLinks.forEach((link) => {
-                const indicator = link.querySelector('.nav-indicator');
-                const active = link.dataset.navTarget === targetId;
-                link.classList.toggle('text-[#bb0112]', active);
-                link.classList.toggle('font-semibold', active);
-                link.classList.toggle('text-slate-600', !active);
-                link.classList.toggle('font-medium', !active);
-                if (indicator) {
-                    indicator.classList.toggle('w-6', active);
-                    indicator.classList.toggle('opacity-100', active);
-                    indicator.classList.toggle('w-0', !active);
-                    indicator.classList.toggle('opacity-0', !active);
-                }
-            });
-        };
-
-        if (sections.length > 0) {
-            const onScroll = () => {
-                let current = sections[0].id;
-                const scrollY = window.scrollY + 140;
-                sections.forEach((sec) => {
-                    if (sec.offsetTop <= scrollY) {
-                        current = sec.id;
-                    }
-                });
-                setActiveNav(current);
-            };
-            window.addEventListener('scroll', onScroll, { passive: true });
-            onScroll();
-        }
-    }
-
-    // 4. Password Visibility Toggle (login, register, reset-password, profile/edit)
+    // 3. Password Visibility Toggle (login, register, reset-password, profile/edit)
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const input = document.getElementById(btn.dataset.togglePassword);
@@ -90,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Live Password Strength Meter & Checklist (register & reset-password)
+    // 4. Live Password Strength Meter & Checklist (register & reset-password)
     const passwordInput = document.getElementById('password');
     const confirmInput = document.getElementById('password_confirmation');
     const progressBar = document.getElementById('password-progress-bar');
@@ -142,7 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (charCounter) {
-                charCounter.textContent = `${len} / 8 karakter`;
+                const unit = charCounter.dataset.counterUnit || 'karakter';
+                charCounter.textContent = `${len} / 8 ${unit}`;
                 charCounter.classList.toggle('text-emerald-600', allSatisfied);
                 charCounter.classList.toggle('font-semibold', allSatisfied);
                 charCounter.classList.toggle('text-slate-500', !allSatisfied);
@@ -154,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         evaluatePassword();
     }
 
-    // 6. Report Creation Form: Evidence File Preview & Nominatim Location Lookup (reports/create)
+    // 5. Report Creation Form: Evidence File Preview & Nominatim Location Lookup (reports/create)
     const locationInput = document.getElementById('incident_location');
     const resultsBox = document.getElementById('location-results');
     const statusText = document.getElementById('location-status');
@@ -277,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 7. Admin Dashboard: Live Table Filter & Quick Verification Drawer (admin/dashboard)
+    // 6. Admin Dashboard: Live Table Filter & Quick Verification Drawer (admin/dashboard)
     const adminSearchInput = document.getElementById('searchInput');
     const adminStatusFilter = document.getElementById('statusFilter');
     const adminCategoryFilter = document.getElementById('categoryFilter');

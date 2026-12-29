@@ -146,6 +146,15 @@ return [
         ],
     ],
 
+    'alerts' => [
+        'dismiss' => 'Tutup pemberitahuan',
+        'validation_heading' => 'Periksa kembali data Anda:',
+        'success_label' => 'Berhasil',
+        'status_label' => 'Informasi',
+        'warning_label' => 'Peringatan',
+        'error_label' => 'Terjadi kesalahan',
+    ],
+
     'pillars' => [
         'eyebrow' => 'Landasan Nilai',
         'heading' => 'Tiga Pilar Asta Cita',

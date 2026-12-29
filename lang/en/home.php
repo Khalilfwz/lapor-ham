@@ -146,6 +146,15 @@ return [
         ],
     ],
 
+    'alerts' => [
+        'dismiss' => 'Dismiss notification',
+        'validation_heading' => 'Please review your input:',
+        'success_label' => 'Success',
+        'status_label' => 'Information',
+        'warning_label' => 'Warning',
+        'error_label' => 'Error',
+    ],
+
     'pillars' => [
         'eyebrow' => 'Core Values',
         'heading' => 'Three Pillars of Asta Cita',

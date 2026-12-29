@@ -75,48 +75,4 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-
-  const detectSectionFromScroll = () => {
-    if (!hasHomeSections) return;
-    let current = 'beranda';
-    for (const id of sections) {
-      const sec = document.getElementById(id);
-      if (sec && sec.getBoundingClientRect().top <= 180) {
-        current = id;
-      }
-    }
-    setActiveNavSection(current);
-  };
-
-  if (hasHomeSections) {
-    const initialHash = window.location.hash.replace('#', '');
-    if (sections.includes(initialHash)) {
-      setActiveNavSection(initialHash);
-    } else {
-      detectSectionFromScroll();
-    }
-
-    window.addEventListener('hashchange', () => {
-      const h = window.location.hash.replace('#', '');
-      if (sections.includes(h)) setActiveNavSection(h);
-    });
-
-    document.querySelectorAll('[data-mobile-nav-target], [data-nav-target]').forEach((link) => {
-      link.addEventListener('click', () => {
-        const target = link.dataset.mobileNavTarget || link.dataset.navTarget;
-        if (target) setActiveNavSection(target);
-      });
-    });
-
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          detectSectionFromScroll();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }, { passive: true });
-  }
 });
