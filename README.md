@@ -35,6 +35,7 @@ Saat `PortfolioLock` dimatikan pada environment non-publik, `SecurityHeadersMidd
 
 ## Tech Stack
 
+* **Frontend:** Tailwind CSS v4 (`@tailwindcss/vite`), Vite 8, `laravel-vite-plugin`, Font lokal (`@fontsource/inter`, `@fontsource/plus-jakarta-sans`), dan `material-symbols` (di-import dalam `layer(base)` pada `resources/css/app.css` agar selaras dengan CSP ketat)
 * **Backend:** PHP 8.x, Laravel 13
 * **Ekstensi PHP Terverifikasi:** `PDO`, `pdo_pgsql`, `pdo_sqlite`, `pgsql`, `bcmath`, `intl`, `zip`
 * **Container & Web Server:** Docker, Nginx, PHP-FPM
