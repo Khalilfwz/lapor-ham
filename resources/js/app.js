@@ -1,3 +1,5 @@
+import './scroll-spy';
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Admin Sidebar Drawer (layouts/admin)
     const adminSidebar = document.getElementById('admin-sidebar');

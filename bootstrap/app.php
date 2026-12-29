@@ -4,6 +4,7 @@ use App\Http\Middleware\EnforcePortfolioLock;
 use App\Http\Middleware\EnsureAdminMfaVerified;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Http\Middleware\SetLocale;
 use App\Services\SecurityLogger;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,8 +24,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
              SecurityHeadersMiddleware::class,
              EnforcePortfolioLock::class,
          ]);
- 
-         $middleware->alias([
+
+        $middleware->web(append: [
+            SetLocale::class,
+        ]);
+
+        $middleware->alias([
              'admin' => EnsureAdminRole::class,
              'admin.mfa' => EnsureAdminMfaVerified::class,
          ]);

@@ -76,43 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Active Navigation Sync (Desktop & Mobile Drawer Sections)
-  const sections = ['beranda', 'alur-pengaduan', 'pilar-asta-cipta'];
-  const hasHomeSections = Boolean(document.getElementById('alur-pengaduan') || document.getElementById('pilar-asta-cipta'));
-
-  const setActiveNavSection = (activeId) => {
-    if (!hasHomeSections || !sections.includes(activeId)) return;
-
-    document.querySelectorAll('#mobile-nav-drawer [data-mobile-nav-target]').forEach((el) => {
-      const isActive = el.dataset.mobileNavTarget === activeId;
-      el.classList.toggle('bg-red-50', isActive);
-      el.classList.toggle('text-[#bb0112]', isActive);
-      el.classList.toggle('font-semibold', isActive);
-      el.classList.toggle('border', isActive);
-      el.classList.toggle('border-red-100', isActive);
-      el.classList.toggle('font-medium', !isActive);
-      el.classList.toggle('text-slate-700', !isActive);
-      el.classList.toggle('hover:bg-slate-100', !isActive);
-    });
-
-    document.querySelectorAll('[data-nav-target]').forEach((el) => {
-      const isActive = el.dataset.navTarget === activeId;
-      el.classList.toggle('text-[#bb0112]', isActive);
-      el.classList.toggle('font-semibold', isActive);
-      el.classList.toggle('font-medium', !isActive);
-      el.classList.toggle('text-slate-600', !isActive);
-      el.classList.toggle('hover:text-[#131b2e]', !isActive);
-
-      const indicator = el.querySelector('.nav-indicator');
-      if (indicator) {
-        indicator.classList.toggle('w-6', isActive);
-        indicator.classList.toggle('opacity-100', isActive);
-        indicator.classList.toggle('w-0', !isActive);
-        indicator.classList.toggle('opacity-0', !isActive);
-      }
-    });
-  };
-
   const detectSectionFromScroll = () => {
     if (!hasHomeSections) return;
     let current = 'beranda';
