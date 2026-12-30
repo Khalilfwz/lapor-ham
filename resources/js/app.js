@@ -1,5 +1,8 @@
 import './scroll-spy';
 import './password-toggle';
+import './file-upload';
+import './report-filter';
+import './location-autocomplete';
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Admin Sidebar Drawer (layouts/admin)
@@ -38,19 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
         revealEls.forEach((el) => el.classList.add('is-revealed'));
     }
 
-    // 3. Password Visibility Toggle (login, register, reset-password, profile/edit)
-    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const input = document.getElementById(btn.dataset.togglePassword);
-            const icon = btn.querySelector('.material-symbols-outlined');
-            if (!input || !icon) return;
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            icon.textContent = isHidden ? 'visibility_off' : 'visibility';
-        });
-    });
-
-    // 4. Live Password Strength Meter & Checklist (register & reset-password)
+    // 3. Live Password Strength Meter & Checklist (register & reset-password)
     const passwordInput = document.getElementById('password');
     const confirmInput = document.getElementById('password_confirmation');
     const progressBar = document.getElementById('password-progress-bar');
@@ -102,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (charCounter) {
-                const unit = charCounter.dataset.counterUnit || 'karakter';
+                const unit = charCounter.dataset.counterUnit || (document.documentElement.lang === 'en' ? 'characters' : 'karakter');
                 charCounter.textContent = `${len} / 8 ${unit}`;
                 charCounter.classList.toggle('text-emerald-600', allSatisfied);
                 charCounter.classList.toggle('font-semibold', allSatisfied);
@@ -115,130 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         evaluatePassword();
     }
 
-    // 5. Report Creation Form: Evidence File Preview & Nominatim Location Lookup (reports/create)
-    const locationInput = document.getElementById('incident_location');
-    const resultsBox = document.getElementById('location-results');
-    const statusText = document.getElementById('location-status');
-    const geolocateBtn = document.getElementById('btn-geolocate');
-    const evidenceInput = document.getElementById('evidence');
-    const evidenceFilename = document.getElementById('evidence-filename');
-
-    if (evidenceInput && evidenceFilename) {
-        evidenceInput.addEventListener('change', () => {
-            if (evidenceInput.files && evidenceInput.files.length > 0) {
-                evidenceFilename.textContent = 'Berkas terpilih: ' + evidenceInput.files[0].name;
-                evidenceFilename.classList.add('text-navy', 'font-medium');
-            }
-        });
-    }
-
-    if (locationInput && resultsBox && statusText) {
-        let debounceTimer = null;
-
-        const renderLocations = (items) => {
-            resultsBox.innerHTML = '';
-            if (!items || items.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'px-4 py-3 text-xs text-slate-500';
-                empty.textContent = 'Lokasi tidak ditemukan. Anda tetap dapat mengetik alamat secara manual.';
-                resultsBox.appendChild(empty);
-                resultsBox.classList.remove('hidden');
-                return;
-            }
-
-            items.forEach((item) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'w-full text-left px-4 py-3 hover:bg-slate-50 flex items-start gap-2.5 transition-colors cursor-pointer';
-
-                const icon = document.createElement('span');
-                icon.className = 'material-symbols-outlined text-[18px] text-crimson shrink-0 mt-0.5';
-                icon.textContent = 'place';
-
-                const label = document.createElement('span');
-                label.className = 'text-xs font-medium text-navy leading-relaxed';
-                label.textContent = item.display_name;
-
-                btn.appendChild(icon);
-                btn.appendChild(label);
-
-                btn.addEventListener('click', () => {
-                    locationInput.value = item.display_name;
-                    resultsBox.classList.add('hidden');
-                    statusText.textContent = 'Lokasi dipilih dari peta OpenStreetMap.';
-                });
-
-                resultsBox.appendChild(btn);
-            });
-
-            resultsBox.classList.remove('hidden');
-        };
-
-        locationInput.addEventListener('input', () => {
-            const query = locationInput.value.trim();
-            clearTimeout(debounceTimer);
-
-            if (query.length < 3) {
-                resultsBox.classList.add('hidden');
-                return;
-            }
-
-            debounceTimer = setTimeout(async () => {
-                try {
-                    statusText.textContent = 'Mencari saran lokasi...';
-                    const url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=id&limit=5&q=' + encodeURIComponent(query);
-                    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-                    const data = await res.json();
-                    renderLocations(data);
-                    statusText.textContent = 'Pilih salah satu hasil atau lanjutkan mengetik manual.';
-                } catch {
-                    resultsBox.classList.add('hidden');
-                    statusText.textContent = 'Gagal memuat saran otomatis. Silakan ketik alamat secara manual.';
-                }
-            }, 400);
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!locationInput.contains(e.target) && !resultsBox.contains(e.target)) {
-                resultsBox.classList.add('hidden');
-            }
-        });
-
-        if (geolocateBtn) {
-            geolocateBtn.addEventListener('click', () => {
-                if (!navigator.geolocation) {
-                    statusText.textContent = 'Browser Anda tidak mendukung fitur geolokasi.';
-                    return;
-                }
-                statusText.textContent = 'Mengambil koordinat lokasi Anda...';
-                navigator.geolocation.getCurrentPosition(
-                    async (pos) => {
-                        try {
-                            const { latitude, longitude } = pos.coords;
-                            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`;
-                            const res = await fetch(url, { headers: { Accept: 'application/json' } });
-                            const data = await res.json();
-                            if (data && data.display_name) {
-                                locationInput.value = data.display_name;
-                                statusText.textContent = 'Alamat berhasil diisi berdasarkan lokasi Anda saat ini.';
-                            } else {
-                                locationInput.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-                                statusText.textContent = 'Koordinat lokasi berhasil diambil.';
-                            }
-                        } catch {
-                            statusText.textContent = 'Gagal mengonversi koordinat ke alamat. Silakan ketik manual.';
-                        }
-                    },
-                    () => {
-                        statusText.textContent = 'Izin lokasi ditolak atau tidak tersedia.';
-                    },
-                    { enableHighAccuracy: true, timeout: 8000 }
-                );
-            });
-        }
-    }
-
-    // 6. Admin Dashboard: Live Table Filter & Quick Verification Drawer (admin/dashboard)
+    // 4. Admin Dashboard: Live Table Filter & Quick Verification Drawer (admin/dashboard)
     const adminSearchInput = document.getElementById('searchInput');
     const adminStatusFilter = document.getElementById('statusFilter');
     const adminCategoryFilter = document.getElementById('categoryFilter');

@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -16,7 +17,7 @@ class ProfileController extends Controller
     public function edit(Request $request): View
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
-
+        
         return view('profile.edit', [
             'user' => $request->user(),
         ]);
@@ -25,7 +26,7 @@ class ProfileController extends Controller
     public function update(Request $request): RedirectResponse
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
-
+    
         $user = $request->user();
 
         $validated = $request->validate([
@@ -36,13 +37,15 @@ class ProfileController extends Controller
 
         $user->update($validated);
 
-        return back()->with('success', 'Informasi profil Anda berhasil diperbarui.');
+        return redirect()
+            ->route('profile.edit', $this->localeRouteParams())
+            ->with('success', __('profile.messages.updated'));
     }
 
     public function updatePassword(Request $request): RedirectResponse
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
-
+    
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
@@ -61,7 +64,9 @@ class ProfileController extends Controller
             $request->ip()
         );
 
-        return back()->with('success', 'Kata sandi akun berhasil diperbarui.');
+        return redirect()
+            ->route('profile.edit', $this->localeRouteParams())
+            ->with('success', __('profile.messages.password_updated'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -79,8 +84,8 @@ class ProfileController extends Controller
         // Bersihkan berkas bukti privat & laporan milik user jika tidak cascade
         if (method_exists($user, 'reports')) {
             foreach ($user->reports as $report) {
-                if (!empty($report->evidence_path)) {
-                    \Illuminate\Support\Facades\Storage::disk('local')->delete($report->evidence_path);
+                if (! empty($report->evidence_path)) {
+                    Storage::disk('local')->delete($report->evidence_path);
                 }
                 $report->delete();
             }
@@ -102,7 +107,12 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()
-            ->route('home')
-            ->with('success', 'Akun Anda telah dihapus secara permanen.');
+            ->route('home', $this->localeRouteParams())
+            ->with('success', __('profile.messages.deleted'));
+    }
+
+    private function localeRouteParams(): array
+    {
+        return app()->getLocale() === 'en' ? ['lang' => 'en'] : [];
     }
 }

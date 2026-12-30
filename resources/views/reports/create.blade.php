@@ -1,310 +1,361 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Pengaduan HAM Baru — LaporHAM')
+@section('title', __('reports.meta.create_title'))
+@section('hide_global_alerts', '1')
 
 @section('content')
-<div class="bg-[#131b2e] text-white py-12 border-b border-slate-800">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-wider text-slate-100 mb-4">
-            <span class="material-symbols-outlined text-[15px] text-red-300" aria-hidden="true">shield_person</span>
-            <span>Kanal Resmi &amp; Terenkripsi</span>
+@php
+    $langQuery = app()->getLocale() === 'en' ? ['lang' => 'en'] : [];
+    $categories = [
+        'Kebebasan Berekspresi & Pers',
+        'Pelayanan Publik & Diskriminasi',
+        'Hak Lingkungan & Agraria',
+        'Kekerasan Aparat & Penegakan Hukum',
+        'Hak Pekerja & Kesejahteraan',
+        'Aspirasi Reformasi Demokrasi',
+    ];
+    $inlineFields = ['nik', 'phone', 'caseTitle', 'category', 'eventDate', 'location', 'chronology', 'evidence'];
+@endphp
+
+<!-- Editorial Navy Header Band -->
+<section aria-labelledby="create-report-title" class="w-full bg-[#0B1320] text-white border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+        <a href="{{ route('reports.index', $langQuery) }}"
+           class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white rounded-lg px-1 py-1 -ml-1 mb-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span>{{ __('reports.create.back_to_list') }}</span>
+        </a>
+
+        <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-wider text-slate-200 mb-4">
+                <span class="material-symbols-outlined text-[15px] text-[#F87171]" aria-hidden="true">shield_person</span>
+                <span>{{ __('reports.create.badge') }}</span>
+            </div>
+            <h1 id="create-report-title" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                {{ __('reports.create.title') }}
+            </h1>
+            <p class="text-slate-300 mt-2.5 text-sm sm:text-base leading-relaxed">
+                {{ __('reports.create.subtitle') }}
+            </p>
         </div>
-        <h1 class="font-display text-3xl md:text-4xl font-extrabold tracking-tight">Buat Pengaduan Baru</h1>
-        <p class="text-slate-200 mt-2 text-sm md:text-base max-w-2xl leading-relaxed">
-            Sampaikan dugaan pelanggaran hak asasi manusia atau aspirasi demokrasi secara akurat. Data identitas pelapor dilindungi dengan enkripsi penuh dan kontrol akses ketat.
-        </p>
     </div>
-</div>
+</section>
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-    <!-- 3-Step Form Progress Bar -->
-    <nav aria-label="Tahapan Pengisian Pengaduan" class="mb-8 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-3 sm:p-4">
-        <ol class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
-            <li>
-                <a href="#step-identitas"
-                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#131b2e] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                    <span class="w-7 h-7 rounded-lg bg-[#bb0112] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">01</span>
-                    <span class="text-xs sm:text-sm font-semibold text-[#131b2e]">Identitas Pelapor</span>
-                </a>
-            </li>
-            <li>
-                <a href="#step-peristiwa"
-                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#131b2e] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                    <span class="w-7 h-7 rounded-lg bg-[#131b2e] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">02</span>
-                    <span class="text-xs sm:text-sm font-semibold text-[#131b2e]">Detail Peristiwa</span>
-                </a>
-            </li>
-            <li>
-                <a href="#step-kronologi"
-                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#131b2e] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
-                    <span class="w-7 h-7 rounded-lg bg-[#131b2e] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">03</span>
-                    <span class="text-xs sm:text-sm font-semibold text-[#131b2e]">Kronologi &amp; Bukti</span>
-                </a>
-            </li>
-        </ol>
-    </nav>
+<!-- 2-Column Editorial Layout -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-    <form action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data" class="space-y-8">
-        @csrf
+        <!-- Left (8 cols): Structured Numbered Form Cards -->
+        <div class="lg:col-span-8 space-y-6">
+            @include('auth.partials.alerts', ['inlineFields' => $inlineFields])
 
-        <!-- Section 1: Identitas Pelapor -->
-        <section id="step-identitas" class="scroll-mt-24 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 md:p-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">01</span>
-                    <div>
-                        <h2 class="font-display text-lg font-bold text-[#131b2e]">Identitas Pelapor</h2>
-                        <p class="text-xs text-slate-600">Digunakan khusus untuk verifikasi validitas laporan oleh tim Verifikator HAM.</p>
-                    </div>
-                </div>
+            <form action="{{ route('reports.store', $langQuery) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                @csrf
 
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 self-start sm:self-center shrink-0">
-                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">enhanced_encryption</span>
-                    <span>NIK &amp; No. Telepon dienkripsi AES-256</span>
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label for="reporter_nik" class="block text-sm font-semibold text-[#131b2e] mb-2">
-                        NIK (Nomor Induk Kependudukan) <span class="text-[#bb0112]">*</span>
-                    </label>
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
-                        </span>
-                        <input type="text"
-                               id="reporter_nik"
-                               name="nik"
-                               value="{{ old('nik') }}"
-                               maxlength="16"
-                               inputmode="numeric"
-                               required
-                               placeholder="Contoh: 3171012345678901"
-                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
-                    </div>
-                    @error('nik')
-                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="reporter_phone" class="block text-sm font-semibold text-[#131b2e] mb-2">
-                        Nomor Telepon / WhatsApp Aktif <span class="text-[#bb0112]">*</span>
-                    </label>
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
-                        </span>
-                        <input type="text"
-                               id="reporter_phone"
-                               name="phone"
-                               value="{{ old('phone', auth()->user()->phone ?? '') }}"
-                               required
-                               placeholder="Contoh: 081234567890"
-                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
-                    </div>
-                    @error('phone')
-                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
-        </section>
-
-        <!-- Section 2: Detail Peristiwa (relative z-30 & NO overflow-hidden so dropdown floats cleanly) -->
-        <section id="step-peristiwa" class="scroll-mt-24 relative z-30 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 md:p-8">
-            <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
-                <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">02</span>
-                <div>
-                    <h2 class="font-display text-lg font-bold text-[#131b2e]">Detail Peristiwa</h2>
-                    <p class="text-xs text-slate-600">Jelaskan judul, kategori pelanggaran, waktu, dan lokasi kejadian secara spesifik.</p>
-                </div>
-            </div>
-
-            <div class="space-y-6">
-                <div>
-                    <label for="title" class="block text-sm font-semibold text-[#131b2e] mb-2">
-                        Judul Laporan <span class="text-[#bb0112]">*</span>
-                    </label>
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_note</span>
-                        </span>
-                        <input type="text"
-                               id="title"
-                               name="caseTitle"
-                               value="{{ old('caseTitle') }}"
-                               required
-                               placeholder="Ringkasan singkat peristiwa atau aspirasi..."
-                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
-                    </div>
-                    @error('caseTitle')
-                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <label for="category" class="block text-sm font-semibold text-[#131b2e] mb-2">
-                            Kategori Pengaduan <span class="text-[#bb0112]">*</span>
-                        </label>
-                        <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
-                            </span>
-                            <select id="category"
-                                    name="category"
-                                    required
-                                    class="w-full min-h-[44px] h-11 pl-11 pr-10 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200 appearance-none cursor-pointer">
-                                <option value="" disabled {{ old('category') ? '' : 'selected' }}>Pilih kategori pelanggaran / aspirasi</option>
-                                @php
-                                    $categories = [
-                                        'Kebebasan Berekspresi & Pers',
-                                        'Pelayanan Publik & Diskriminasi',
-                                        'Hak Lingkungan & Agraria',
-                                        'Kekerasan Aparat & Penegakan Hukum',
-                                        'Hak Pekerja & Kesejahteraan',
-                                        'Aspirasi Reformasi Demokrasi',
-                                    ];
-                                @endphp
-                                @foreach($categories as $cat)
-                                    <option value="{{ $cat }}" {{ old('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
-                                @endforeach
-                            </select>
-                            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>
-                            </span>
+                <!-- Section 01: Identitas Pelapor -->
+                <section id="step-identitas" class="scroll-mt-24 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">01</span>
+                            <div>
+                                <h2 class="font-display text-lg font-bold text-[#131b2e]">{{ __('reports.create.step_1_title') }}</h2>
+                                <p class="text-xs text-slate-600 mt-0.5">{{ __('reports.create.step_1_desc') }}</p>
+                            </div>
                         </div>
-                        @error('category')
-                            <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                        @enderror
-                    </div>
 
-                    <div>
-                        <label for="incident_date" class="block text-sm font-semibold text-[#131b2e] mb-2">
-                            Tanggal Kejadian <span class="text-[#bb0112]">*</span>
-                        </label>
-                        <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
-                            </span>
-                            <input type="date"
-                                   id="incident_date"
-                                   name="eventDate"
-                                   value="{{ old('eventDate') }}"
-                                   max="{{ date('Y-m-d') }}"
-                                   required
-                                   class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
-                        </div>
-                        @error('eventDate')
-                            <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
-                <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <label for="incident_location" class="block text-sm font-semibold text-[#131b2e]">
-                            Lokasi Kejadian <span class="text-[#bb0112]">*</span>
-                        </label>
-                        <button type="button"
-                                id="btn-geolocate"
-                                class="min-h-[36px] px-3 py-1 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#bb0112]/40 hover:bg-red-50 text-xs font-semibold text-[#bb0112] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1">
-                            Gunakan Lokasi Saat Ini
-                        </button>
-                    </div>
-
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_on</span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 self-start sm:self-center shrink-0">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">enhanced_encryption</span>
+                            <span>{{ __('reports.create.encryption_badge') }}</span>
                         </span>
-                        <input type="text"
-                               id="incident_location"
-                               name="location"
-                               value="{{ old('location') }}"
-                               required
-                               autocomplete="off"
-                               placeholder="Ketik nama jalan, kecamatan, atau kota/kabupaten..."
-                               class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200">
+                    </div>
 
-                        <div id="location-results"
-                             class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="reporter_nik" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                {{ __('reports.create.nik_label') }} <span class="text-[#bb0112]" aria-hidden="true">*</span><span class="sr-only"> ({{ __('reports.create.required_mark') }})</span>
+                            </label>
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+                                </span>
+                                <input type="text"
+                                       id="reporter_nik"
+                                       name="nik"
+                                       value="{{ old('nik') }}"
+                                       maxlength="16"
+                                       inputmode="numeric"
+                                       required
+                                       aria-invalid="{{ $errors->has('nik') ? 'true' : 'false' }}"
+                                       placeholder="{{ __('reports.create.nik_placeholder') }}"
+                                       class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border {{ $errors->has('nik') ? 'border-[#bb0112] focus:border-[#bb0112] focus:ring-[#bb0112]/15' : 'border-slate-300 focus:border-[#131b2e] focus:ring-[#131b2e]/15' }} bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all duration-200">
+                            </div>
+                            @error('nik')
+                                <p class="mt-1.5 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="reporter_phone" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                {{ __('reports.create.phone_label') }} <span class="text-[#bb0112]" aria-hidden="true">*</span><span class="sr-only"> ({{ __('reports.create.required_mark') }})</span>
+                            </label>
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
+                                </span>
+                                <input type="text"
+                                       id="reporter_phone"
+                                       name="phone"
+                                       value="{{ old('phone', auth()->user()->phone ?? '') }}"
+                                       required
+                                       aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}"
+                                       placeholder="{{ __('reports.create.phone_placeholder') }}"
+                                       class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border {{ $errors->has('phone') ? 'border-[#bb0112] focus:border-[#bb0112] focus:ring-[#bb0112]/15' : 'border-slate-300 focus:border-[#131b2e] focus:ring-[#131b2e]/15' }} bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all duration-200">
+                            </div>
+                            @error('phone')
+                                <p class="mt-1.5 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
-                    <p id="location-status" class="mt-1.5 text-xs text-slate-600">
-                        Ketik minimal 3 huruf untuk saran alamat otomatis dari OpenStreetMap.
-                    </p>
-                    @error('location')
-                        <p class="mt-1 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                    @enderror
+                </section>
+
+                <!-- Section 02: Detail Peristiwa & Lokasi -->
+                <section id="step-peristiwa" class="scroll-mt-24 relative z-20 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 sm:p-8">
+                    <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
+                        <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">02</span>
+                        <div>
+                            <h2 class="font-display text-lg font-bold text-[#131b2e]">{{ __('reports.create.step_2_title') }}</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">{{ __('reports.create.step_2_desc') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div>
+                            <label for="title" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                {{ __('reports.create.case_title_label') }} <span class="text-[#bb0112]" aria-hidden="true">*</span><span class="sr-only"> ({{ __('reports.create.required_mark') }})</span>
+                            </label>
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_note</span>
+                                </span>
+                                <input type="text"
+                                       id="title"
+                                       name="caseTitle"
+                                       value="{{ old('caseTitle') }}"
+                                       required
+                                       aria-invalid="{{ $errors->has('caseTitle') ? 'true' : 'false' }}"
+                                       placeholder="{{ __('reports.create.case_title_placeholder') }}"
+                                       class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border {{ $errors->has('caseTitle') ? 'border-[#bb0112] focus:border-[#bb0112] focus:ring-[#bb0112]/15' : 'border-slate-300 focus:border-[#131b2e] focus:ring-[#131b2e]/15' }} bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all duration-200">
+                            </div>
+                            @error('caseTitle')
+                                <p class="mt-1.5 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label for="category" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                    {{ __('reports.create.category_label') }} <span class="text-[#bb0112]" aria-hidden="true">*</span><span class="sr-only"> ({{ __('reports.create.required_mark') }})</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
+                                    </span>
+                                    <select id="category"
+                                            name="category"
+                                            required
+                                            aria-invalid="{{ $errors->has('category') ? 'true' : 'false' }}"
+                                            class="w-full min-h-[44px] h-11 pl-11 pr-10 rounded-xl border {{ $errors->has('category') ? 'border-[#bb0112] focus:border-[#bb0112] focus:ring-[#bb0112]/15' : 'border-slate-300 focus:border-[#131b2e] focus:ring-[#131b2e]/15' }} bg-[#f8fafc] text-sm text-[#131b2e] focus:bg-white focus:outline-none focus:ring-2 transition-all duration-200 appearance-none cursor-pointer">
+                                        <option value="" disabled {{ old('category') ? '' : 'selected' }}>{{ __('reports.create.category_placeholder') }}</option>
+                                        @foreach($categories as $cat)
+                                            <option value="{{ $cat }}" {{ old('category') === $cat ? 'selected' : '' }}>
+                                                {{ __('reports.categories.' . $cat) }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">expand_more</span>
+                                    </span>
+                                </div>
+                                @error('category')
+                                    <p class="mt-1.5 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="incident_date" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                    {{ __('reports.create.event_date_label') }} <span class="text-[#bb0112]" aria-hidden="true">*</span><span class="sr-only"> ({{ __('reports.create.required_mark') }})</span>
+                                </label>
+                                <input type="date"
+                                       id="incident_date"
+                                       name="eventDate"
+                                       value="{{ old('eventDate') }}"
+                                       max="{{ date('Y-m-d') }}"
+                                       required
+                                       aria-invalid="{{ $errors->has('eventDate') ? 'true' : 'false' }}"
+                                       class="w-full min-h-[44px] h-11 px-3.5 rounded-xl border {{ $errors->has('eventDate') ? 'border-[#bb0112] focus:border-[#bb0112] focus:ring-[#bb0112]/15' : 'border-slate-300 focus:border-[#131b2e] focus:ring-[#131b2e]/15' }} bg-[#f8fafc] text-sm text-[#131b2e] focus:bg-white focus:outline-none focus:ring-2 transition-all duration-200">
+                                @error('eventDate')
+                                    <p class="mt-1.5 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="incident_location" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                {{ __('reports.create.location_label') }} <span class="text-[#bb0112]" aria-hidden="true">*</span><span class="sr-only"> ({{ __('reports.create.required_mark') }})</span>
+                            </label>
+                            <div class="relative" data-location-combobox>
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_on</span>
+                                </span>
+                                <input type="text"
+                                       id="incident_location"
+                                       name="location"
+                                       value="{{ old('location') }}"
+                                       required
+                                       autocomplete="off"
+                                       role="combobox"
+                                       aria-autocomplete="list"
+                                       aria-expanded="false"
+                                       aria-controls="incident-location-listbox"
+                                       aria-invalid="{{ $errors->has('location') ? 'true' : 'false' }}"
+                                       aria-describedby="location-privacy-hint"
+                                       data-wilayah-url="{{ asset('data/wilayah-id.json') }}"
+                                       data-msg-empty="{{ __('reports.create.location_no_match') }}"
+                                       placeholder="{{ __('reports.create.location_placeholder') }}"
+                                       class="w-full min-h-[44px] h-11 pl-11 pr-4 rounded-xl border {{ $errors->has('location') ? 'border-[#bb0112] focus:border-[#bb0112] focus:ring-[#bb0112]/15' : 'border-slate-300 focus:border-[#131b2e] focus:ring-[#131b2e]/15' }} bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all duration-200">
+                                <ul id="incident-location-listbox"
+                                    role="listbox"
+                                    aria-label="{{ __('reports.create.location_suggestions_aria') }}"
+                                    class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto py-1 divide-y divide-slate-100"></ul>
+                            </div>
+                            <p id="location-privacy-hint" class="mt-1.5 text-xs text-slate-600">
+                                {{ __('reports.create.location_privacy_hint') }}
+                            </p>
+                            @error('location')
+                                <p class="mt-1 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 03: Kronologi & Bukti Pendukung -->
+                <section id="step-kronologi" class="scroll-mt-24 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 sm:p-8">
+                    <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
+                        <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">03</span>
+                        <div>
+                            <h2 class="font-display text-lg font-bold text-[#131b2e]">{{ __('reports.create.step_3_title') }}</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">{{ __('reports.create.step_3_desc') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div>
+                            <label for="description" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                {{ __('reports.create.chronology_label') }} <span class="text-[#bb0112]" aria-hidden="true">*</span><span class="sr-only"> ({{ __('reports.create.required_mark') }})</span>
+                            </label>
+                            <textarea id="description"
+                                      name="chronology"
+                                      rows="6"
+                                      required
+                                      aria-invalid="{{ $errors->has('chronology') ? 'true' : 'false' }}"
+                                      placeholder="{{ __('reports.create.chronology_placeholder') }}"
+                                      class="w-full p-4 rounded-xl border {{ $errors->has('chronology') ? 'border-[#bb0112] focus:border-[#bb0112] focus:ring-[#bb0112]/15' : 'border-slate-300 focus:border-[#131b2e] focus:ring-[#131b2e]/15' }} bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all duration-200 leading-relaxed">{{ old('chronology') }}</textarea>
+                            @error('chronology')
+                                <p class="mt-1.5 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="evidence" class="block text-sm font-semibold text-[#131b2e] mb-2">
+                                {{ __('reports.create.evidence_label') }}
+                            </label>
+                            <label for="evidence"
+                                   class="flex flex-col items-center justify-center w-full px-6 py-8 border-2 border-dashed {{ $errors->has('evidence') ? 'border-[#bb0112]/60 bg-red-50/40' : 'border-slate-300 bg-[#f8fafc]' }} rounded-xl hover:bg-slate-100/70 hover:border-[#131b2e]/50 cursor-pointer transition-all duration-200">
+                                <span class="w-11 h-11 rounded-full bg-[#131b2e]/5 border border-[#e2e8f0] text-[#131b2e] flex items-center justify-center mb-3">
+                                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">upload_file</span>
+                                </span>
+                                <span class="text-sm font-semibold text-[#131b2e] text-center">{{ __('reports.create.evidence_cta') }}</span>
+                                <span id="evidence-filename"
+                                      data-default-label="{{ __('reports.create.evidence_default') }}"
+                                      data-selected-label="{{ __('reports.js.file_selected') }}"
+                                      data-too-large-label="{{ __('reports.js.file_too_large') }}"
+                                      class="text-xs text-slate-600 mt-1.5 text-center leading-relaxed break-all">
+                                    {{ __('reports.create.evidence_default') }}
+                                </span>
+                                <input id="evidence"
+                                       name="evidence"
+                                       type="file"
+                                       accept=".jpg,.jpeg,.png,.pdf"
+                                       class="sr-only">
+                            </label>
+                            @error('evidence')
+                                <p class="mt-1.5 text-xs text-[#bb0112] font-medium" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Form Actions -->
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-1">
+                    <a href="{{ route('reports.index', $langQuery) }}"
+                       class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-2xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                        {{ __('reports.create.cancel_button') }}
+                    </a>
+
+                    <button type="submit"
+                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#9e010f] shadow-sm active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                        <span>{{ __('reports.create.submit_button') }}</span>
+                    </button>
                 </div>
-            </div>
-        </section>
-
-        <!-- Section 3: Kronologi & Bukti (relative z-10 so Section 2 dropdown floats cleanly above it) -->
-        <section id="step-kronologi" class="scroll-mt-24 relative z-10 bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 md:p-8">
-            <div class="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
-                <span class="w-9 h-9 rounded-xl bg-[#131b2e] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">03</span>
-                <div>
-                    <h2 class="font-display text-lg font-bold text-[#131b2e]">Kronologi &amp; Bukti Pendukung</h2>
-                    <p class="text-xs text-slate-600">Uraikan kronologi kejadian secara runtut dan lampirkan bukti bila tersedia.</p>
-                </div>
-            </div>
-
-            <div class="space-y-6">
-                <div>
-                    <label for="description" class="block text-sm font-semibold text-[#131b2e] mb-2">
-                        Kronologi Lengkap Peristiwa <span class="text-[#bb0112]">*</span>
-                    </label>
-                    <textarea id="description"
-                              name="chronology"
-                              rows="6"
-                              required
-                              placeholder="Jelaskan siapa yang terlibat, apa yang terjadi, kapan dan bagaimana rangkaian peristiwa berlangsung..."
-                              class="w-full p-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#131b2e] placeholder:text-slate-400 focus:bg-white focus:border-[#131b2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-1 transition-all duration-200 leading-relaxed">{{ old('chronology') }}</textarea>
-                    @error('chronology')
-                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="evidence" class="block text-sm font-semibold text-[#131b2e] mb-2">
-                        Dokumen / Foto Bukti (Opsional)
-                    </label>
-                    <label for="evidence"
-                           class="flex flex-col items-center justify-center w-full px-6 py-8 border-2 border-dashed border-slate-300 rounded-xl bg-[#f8fafc] hover:bg-slate-100/70 hover:border-[#131b2e]/50 cursor-pointer transition-all duration-200">
-                        <span class="w-11 h-11 rounded-full bg-[#131b2e]/5 border border-[#e2e8f0] text-[#131b2e] flex items-center justify-center mb-3">
-                            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">upload_file</span>
-                        </span>
-                        <span class="text-sm font-semibold text-[#131b2e]">Klik untuk memilih berkas bukti</span>
-                        <span id="evidence-filename" class="text-xs text-slate-600 mt-1 text-center">
-                            Format: JPG, JPEG, PNG, atau PDF (Maks. 2 MB) — Disimpan di penyimpanan privat terproteksi.
-                        </span>
-                        <input id="evidence"
-                               name="evidence"
-                               type="file"
-                               accept=".jpg,.jpeg,.png,.pdf"
-                               class="sr-only">
-                    </label>
-                    @error('evidence')
-                        <p class="mt-1.5 text-xs text-[#bb0112] font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
-        </section>
-
-        <!-- Clean Typographic Form Actions -->
-        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-2">
-            <a href="{{ route('reports.index') }}"
-               class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold text-[#131b2e] bg-white border border-slate-300 hover:border-[#131b2e] hover:bg-slate-50 shadow-2xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 transition-all duration-200 cursor-pointer">
-                Kembali ke Laporan Saya
-            </a>
-
-            <button type="submit"
-                    class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#bb0112] border border-[#99010f] hover:bg-[#9e010f] shadow-sm shadow-[#bb0112]/25 hover:shadow-md hover:shadow-[#bb0112]/35 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2 transition-all duration-200 cursor-pointer">
-                Kirim Pengaduan Resmi
-            </button>
+            </form>
         </div>
-    </form>
+
+        <!-- Right (4 cols): Sticky Guidance Sidebar -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-[96px] space-y-5">
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl shadow-sm p-6 space-y-5">
+                <h2 class="font-display font-bold text-base text-[#131b2e] flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] text-[#bb0112]" aria-hidden="true">verified_user</span>
+                    <span>{{ __('reports.create.guide_title') }}</span>
+                </h2>
+
+                <div class="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <div class="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
+                        <p class="font-semibold text-[#131b2e] flex items-center gap-1.5 mb-1">
+                            <span class="material-symbols-outlined text-[16px] text-emerald-700" aria-hidden="true">lock</span>
+                            <span>{{ __('reports.create.guide_privacy_title') }}</span>
+                        </p>
+                        <p class="text-xs leading-relaxed">{{ __('reports.create.guide_privacy_body') }}</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
+                        <p class="font-semibold text-[#131b2e] flex items-center gap-1.5 mb-1">
+                            <span class="material-symbols-outlined text-[16px] text-[#bb0112]" aria-hidden="true">attachment</span>
+                            <span>{{ __('reports.create.guide_upload_title') }}</span>
+                        </p>
+                        <p class="text-xs leading-relaxed">{{ __('reports.create.guide_upload_body') }}</p>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">{{ __('reports.create.guide_flow_title') }}</p>
+                        <ol class="space-y-2.5 text-xs text-slate-600">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-[#131b2e] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <span>{{ __('reports.create.guide_flow_1') }}</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-[#131b2e] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <span>{{ __('reports.create.guide_flow_2') }}</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-[#bb0112] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <span>{{ __('reports.create.guide_flow_3') }}</span>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
 </div>
 @endsection

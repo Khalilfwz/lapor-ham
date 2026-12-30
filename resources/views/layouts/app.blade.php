@@ -10,10 +10,13 @@
     $homeHref = route('home', $langQuery);
 
     $isHome = request()->routeIs('home');
-    $isReports = ! $portfolioLocked && request()->routeIs('reports.*');
+    $isReportsList = ! $portfolioLocked && request()->routeIs('reports.index', 'reports.show');
+    $isReportsCreate = ! $portfolioLocked && request()->routeIs('reports.create');
+    $isProfileArea = ! $portfolioLocked && request()->routeIs('profile.*');
     $isAdminArea = ! $portfolioLocked && request()->routeIs('admin.*');
     $isAdmin = ! $portfolioLocked && auth()->check() && auth()->user()->role === 'admin';
     $isCitizen = ! $portfolioLocked && auth()->check() && in_array(auth()->user()->role, ['user', 'warga'], true);
+    $isAuthNav = ! $portfolioLocked && auth()->check();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $currentLocale }}" class="scroll-smooth">
@@ -47,8 +50,8 @@
             </a>
 
             <!-- Navigation Links + Language Switcher + Optional Auth -->
-            <div class="hidden md:flex items-center gap-5 lg:gap-7">
-                <nav class="flex items-center gap-6 lg:gap-7" aria-label="{{ __('home.nav.aria_main') }}">
+            <div class="{{ $isAuthNav ? 'hidden lg:flex' : 'hidden md:flex' }} items-center gap-5 lg:gap-7">
+                <nav class="flex items-center gap-5 lg:gap-7" aria-label="{{ __('home.nav.aria_main') }}">
                     <a href="{{ $isHome ? '#beranda' : $homeHref }}"
                        data-nav-target="beranda"
                        class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-2 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ $isHome ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
@@ -73,13 +76,18 @@
                     @unless($portfolioLocked)
                         @auth
                             @if($isCitizen)
-                                <a href="{{ route('reports.index') }}"
-                                   class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-2 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ $isReports ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                                <a href="{{ route('reports.index', $langQuery) }}"
+                                   class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-2 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ $isReportsList ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
                                     <span>{{ __('home.nav.my_reports') }}</span>
-                                    <span class="nav-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-[#DC2626] transition-all duration-300 {{ $isReports ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
+                                    <span class="nav-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-[#DC2626] transition-all duration-300 {{ $isReportsList ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
+                                </a>
+                                <a href="{{ route('reports.create', $langQuery) }}"
+                                   class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-2 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ $isReportsCreate ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                                    <span>{{ __('home.nav.create_report') }}</span>
+                                    <span class="nav-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-[#DC2626] transition-all duration-300 {{ $isReportsCreate ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
                                 </a>
                             @elseif($isAdmin)
-                                <a href="{{ route('admin.dashboard') }}"
+                                <a href="{{ route('admin.dashboard', $langQuery) }}"
                                    class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-2 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ $isAdminArea ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
                                     <span>{{ __('home.nav.admin_dashboard') }}</span>
                                     <span class="nav-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-[#DC2626] transition-all duration-300 {{ $isAdminArea ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
@@ -121,9 +129,9 @@
 
                         @auth
                             <div class="flex items-center gap-2.5">
-                                <a href="{{ route('profile.edit') }}"
+                                <a href="{{ route('profile.edit', $langQuery) }}"
                                    title="{{ __('home.nav.profile_settings') }}"
-                                   class="group min-h-[44px] inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border {{ request()->routeIs('profile.*') ? 'border-[#DC2626]/50 bg-red-50/60' : 'border-slate-300 bg-white' }} hover:border-[#0F172A] hover:bg-slate-50 shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2">
+                                   class="group min-h-[44px] inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border {{ $isProfileArea ? 'border-[#DC2626]/50 bg-red-50/60' : 'border-slate-300 bg-white' }} hover:border-[#0F172A] hover:bg-slate-50 shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2">
                                     <span class="w-7 h-7 rounded-lg bg-[#0F172A] text-white flex items-center justify-center text-xs font-bold shrink-0">
                                         {{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}
                                     </span>
@@ -135,7 +143,7 @@
                                     </span>
                                 </a>
 
-                                <form action="{{ route('logout') }}" method="POST" class="inline">
+                                <form action="{{ route('logout', $langQuery) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="submit"
                                             class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-[#0F172A] bg-white hover:bg-red-50 hover:text-[#B91C1C] border border-slate-300 hover:border-red-300 rounded-xl shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2">
@@ -148,8 +156,8 @@
                 @endunless
             </div>
 
-            <!-- Mobile Right Controls (Language Switch + Hamburger) -->
-            <div class="flex md:hidden items-center gap-2 shrink-0">
+            <!-- Mobile / Tablet Right Controls (Language Switch + Hamburger) -->
+            <div class="flex {{ $isAuthNav ? 'lg:hidden' : 'md:hidden' }} items-center gap-2 shrink-0">
                 <div role="group" aria-label="{{ __('home.nav.lang_switch_label') }}"
                      class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200">
                     <a href="{{ $idUrl }}"
@@ -186,11 +194,11 @@
     @endif
 
     <!-- Mobile Backdrop & Right Slide-Over Drawer -->
-    <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-300 md:hidden"></div>
+    <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-300 {{ $isAuthNav ? 'lg:hidden' : 'md:hidden' }}"></div>
 
     <aside id="mobile-nav-drawer"
            aria-label="{{ __('home.nav.aria_mobile') }}"
-           class="fixed inset-y-0 right-0 z-50 w-[82%] max-w-xs bg-white text-[#0F172A] shadow-2xl border-l border-[#E2E8F0] flex flex-col transform translate-x-full transition-transform duration-300 ease-out md:hidden">
+           class="fixed inset-y-0 right-0 z-50 w-[82%] max-w-xs bg-white text-[#0F172A] shadow-2xl border-l border-[#E2E8F0] flex flex-col transform translate-x-full transition-transform duration-300 ease-out {{ $isAuthNav ? 'lg:hidden' : 'md:hidden' }}">
         <div class="h-[72px] px-5 flex items-center justify-between border-b border-[#E2E8F0] shrink-0">
             <a href="{{ $homeHref }}" class="flex items-center gap-2.5">
                 <img src="{{ asset('images/logo-laporham.svg') }}" alt="{{ __('home.nav.logo_alt') }}" class="h-8 w-8 object-contain">
@@ -246,20 +254,25 @@
                         <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{{ __('home.nav.account_section') }}</p>
                     </div>
                     @if($isCitizen)
-                        <a href="{{ route('reports.index') }}"
-                           class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReports ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                        <a href="{{ route('reports.index', $langQuery) }}"
+                           class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReportsList ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
                             <span class="material-symbols-outlined text-[19px]" aria-hidden="true">assignment</span>
                             <span>{{ __('home.nav.my_reports') }}</span>
                         </a>
+                        <a href="{{ route('reports.create', $langQuery) }}"
+                           class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReportsCreate ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">add_circle</span>
+                            <span>{{ __('home.nav.create_report') }}</span>
+                        </a>
                     @elseif($isAdmin)
-                        <a href="{{ route('admin.dashboard') }}"
+                        <a href="{{ route('admin.dashboard', $langQuery) }}"
                            class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isAdminArea ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
                             <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
                             <span>{{ __('home.nav.admin_dashboard') }}</span>
                         </a>
                     @endif
-                    <a href="{{ route('profile.edit') }}"
-                       class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all">
+                    <a href="{{ route('profile.edit', $langQuery) }}"
+                       class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isProfileArea ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
                         <span class="material-symbols-outlined text-[19px]" aria-hidden="true">manage_accounts</span>
                         <span>{{ __('home.nav.profile_settings') }}</span>
                     </a>

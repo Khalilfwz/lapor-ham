@@ -13,6 +13,8 @@ return [
         'pillars' => 'Pilar Asta Cipta',
         'my_reports' => 'Laporan Saya',
         'admin_dashboard' => 'Dashboard Admin',
+        'create_report' => 'Buat Laporan',
+        'profile' => 'Profil',
         'profile_settings' => 'Pengaturan Profil',
         'account_section' => 'Layanan Akun',
         'main_section' => 'Navigasi Utama',

@@ -22,9 +22,9 @@ class ReportController extends Controller
     public function index(): View
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
-
+        
         if (auth()->user()->role === 'admin') {
-            abort(403, 'Akses ditolak: Akun Admin Verifikator tidak memiliki halaman pengaduan warga.');
+            abort(403, __('reports.errors.admin_index_forbidden'));
         }
 
         $reports = Report::where('user_id', Auth::id())
@@ -38,8 +38,8 @@ class ReportController extends Controller
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
 
-        if (\Illuminate\Support\Facades\Auth::user()?->role === 'admin') {
-            abort(403, 'Akun Verifikator HAM tidak diperkenankan membuat pengaduan (Separation of Duties).');
+        if (Auth::user()?->role === 'admin') {
+            abort(403, __('reports.errors.admin_create_forbidden'));
         }
 
         return view('reports.create');
@@ -49,8 +49,8 @@ class ReportController extends Controller
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
 
-        if (\Illuminate\Support\Facades\Auth::user()?->role === 'admin') {
-            abort(403, 'Akun Verifikator HAM tidak diperkenankan membuat pengaduan (Separation of Duties).');
+        if (Auth::user()?->role === 'admin') {
+            abort(403, __('reports.errors.admin_create_forbidden'));
         }
 
         $validator = Validator::make($request->all(), [
@@ -114,9 +114,14 @@ class ReportController extends Controller
             'admin_note' => 'Laporan diterima sistem.',
         ]);
 
+        $routeParams = ['id' => $report->id];
+        if (app()->getLocale() === 'en') {
+            $routeParams['lang'] = 'en';
+        }
+
         return redirect()
-            ->route('reports.show', $report->id)
-            ->with('success', "Laporan berhasil dikirim dengan nomor tiket {$report->ticket_code}.");
+            ->route('reports.show', $routeParams)
+            ->with('success', __('reports.messages.created', ['ticket' => $report->ticket_code]));
     }
 
     public function show(Request $request, int $id): View
@@ -143,7 +148,7 @@ class ReportController extends Controller
     public function downloadEvidence(Request $request, int $id): StreamedResponse
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
-
+        
         $report = Report::findOrFail($id);
 
         if ($request->user()->cannot('downloadEvidence', $report)) {
@@ -159,11 +164,11 @@ class ReportController extends Controller
         $this->authorize('downloadEvidence', $report);
 
         if (! $report->evidence_path || ! Storage::disk('local')->exists($report->evidence_path)) {
-            abort(404, 'Bukti lampiran tidak ditemukan.');
+            abort(404, __('reports.errors.evidence_not_found'));
         }
 
         if (! Str::startsWith($report->evidence_path, 'private/evidence/')) {
-            abort(403, 'Jalur berkas tidak valid.');
+            abort(403, __('reports.errors.evidence_invalid_path'));
         }
 
         return Storage::disk('local')->download($report->evidence_path, null, [

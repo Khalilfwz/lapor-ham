@@ -13,6 +13,8 @@ return [
         'pillars' => 'Asta Cita Pillars',
         'my_reports' => 'My Reports',
         'admin_dashboard' => 'Admin Dashboard',
+        'create_report' => 'Submit Report',
+        'profile' => 'Profile',
         'profile_settings' => 'Profile Settings',
         'account_section' => 'Account Services',
         'main_section' => 'Primary Navigation',
