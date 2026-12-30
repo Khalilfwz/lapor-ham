@@ -5,15 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\Report;
 use App\Models\ReportHistory;
 use App\Services\SecurityLogger;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class ReportController extends Controller
 {
@@ -22,7 +25,7 @@ class ReportController extends Controller
     public function index(): View
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
-        
+
         if (auth()->user()->role === 'admin') {
             abort(403, __('reports.errors.admin_index_forbidden'));
         }
@@ -91,28 +94,53 @@ class ReportController extends Controller
             $evidencePath = Storage::disk('local')->putFileAs('private/evidence', $file, $safeFilename);
         }
 
-        $ticketCode = 'LHM-2026-' . str_pad((string) (Report::count() + 1), 3, '0', STR_PAD_LEFT);
+        $maxAttempts = 5;
+        $report = null;
 
-        $report = Report::create([
-            'user_id' => Auth::id(),
-            'ticket_code' => $ticketCode,
-            'reporter_nik' => $validated['nik'],
-            'reporter_phone' => $validated['phone'],
-            'title' => $validated['caseTitle'],
-            'category' => $validated['category'],
-            'incident_date' => $validated['eventDate'],
-            'incident_location' => $validated['location'],
-            'description' => $validated['chronology'],
-            'evidence_path' => $evidencePath,
-            'status' => 'pending',
-        ]);
+        try {
+            for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+                $ticketCode = $this->generateTicketCode();
 
-        ReportHistory::create([
-            'report_id' => $report->id,
-            'admin_id' => null,
-            'status' => 'pending',
-            'admin_note' => 'Laporan diterima sistem.',
-        ]);
+                try {
+                    $report = DB::transaction(static function () use ($validated, $ticketCode, $evidencePath): Report {
+                        $createdReport = Report::create([
+                            'user_id' => Auth::id(),
+                            'ticket_code' => $ticketCode,
+                            'reporter_nik' => $validated['nik'],
+                            'reporter_phone' => $validated['phone'],
+                            'title' => $validated['caseTitle'],
+                            'category' => $validated['category'],
+                            'incident_date' => $validated['eventDate'],
+                            'incident_location' => $validated['location'],
+                            'description' => $validated['chronology'],
+                            'evidence_path' => $evidencePath,
+                            'status' => 'pending',
+                        ]);
+
+                        ReportHistory::create([
+                            'report_id' => $createdReport->id,
+                            'admin_id' => null,
+                            'status' => 'pending',
+                            'admin_note' => 'Laporan diterima sistem.',
+                        ]);
+
+                        return $createdReport;
+                    });
+
+                    break;
+                } catch (QueryException $e) {
+                    if (! $this->isTicketCodeUniqueViolation($e) || $attempt === $maxAttempts) {
+                        throw $e;
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            if ($evidencePath) {
+                Storage::disk('local')->delete($evidencePath);
+            }
+
+            throw $e;
+        }
 
         $routeParams = ['id' => $report->id];
         if (app()->getLocale() === 'en') {
@@ -148,7 +176,7 @@ class ReportController extends Controller
     public function downloadEvidence(Request $request, int $id): StreamedResponse
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
-        
+
         $report = Report::findOrFail($id);
 
         if ($request->user()->cannot('downloadEvidence', $report)) {
@@ -175,5 +203,42 @@ class ReportController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
         ]);
+    }
+
+    private function generateTicketCode(): string
+    {
+        $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $maxIndex = strlen($alphabet) - 1;
+        $suffix = '';
+
+        for ($i = 0; $i < 8; $i++) {
+            $suffix .= $alphabet[random_int(0, $maxIndex)];
+        }
+
+        return 'LHM-' . now()->year . '-' . $suffix;
+    }
+
+    private function isTicketCodeUniqueViolation(QueryException $e): bool
+    {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        $driverCode = isset($e->errorInfo[1]) ? (int) $e->errorInfo[1] : null;
+        $message = strtolower($e->getMessage());
+
+        if (! str_contains($message, 'ticket_code')) {
+            return false;
+        }
+
+        if ($sqlState === '23505') {
+            return true;
+        }
+
+        if ($sqlState === '23000') {
+            return $driverCode === 1062
+                || str_contains($message, 'unique constraint')
+                || str_contains($message, 'duplicate entry')
+                || str_contains($message, 'duplicate key');
+        }
+
+        return false;
     }
 }
