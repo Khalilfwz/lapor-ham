@@ -1,3 +1,4 @@
+import './ui-interactions';
 import './scroll-spy';
 import './password-toggle';
 import './file-upload';

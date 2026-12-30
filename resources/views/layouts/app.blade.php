@@ -413,6 +413,5 @@
     </footer>
 
     @stack('scripts')
-    <script src="{{ asset('js/ui-interactions.js') }}" defer></script>
 </body>
 </html>

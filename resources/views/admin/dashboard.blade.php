@@ -436,12 +436,6 @@
                     </dl>
 
                     <div id="previewDetailWrapper" class="pt-3 border-t border-slate-200/80 {{ $firstReport ? '' : 'hidden' }}">
-                        <!-- <a id="previewDetailLink"
-                           href="{{ $firstDetailUrl }}"
-                           class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#bb0112] hover:text-[#99000e] underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] rounded">
-                            <span>{{ __('admin.dashboard.detail_link') }}</span>
-                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-                        </a> -->
                         <a id="previewDetailLink"
                             href="{{ $firstReport ? route('reports.show', array_merge(['id' => $firstReport->id], $langQuery)) : '#' }}"
                             class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200/80 text-xs sm:text-sm font-semibold text-[#bb0112] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2">
