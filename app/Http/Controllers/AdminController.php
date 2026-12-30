@@ -9,6 +9,7 @@ use App\Services\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
@@ -19,7 +20,7 @@ class AdminController extends Controller
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
 
         if ($request->session()->get('admin_mfa_verified') === true) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.dashboard', $this->localeParams());
         }
 
         $expiresAt = $request->session()->get('admin_mfa_expires_at');
@@ -72,8 +73,8 @@ class AdminController extends Controller
             $request->session()->regenerateToken();
 
             return redirect()
-                ->route('login')
-                ->withErrors(['email' => 'Percobaan verifikasi OTP melebihi batas (5 kali gagal). Sesi dihentikan, silakan login ulang.']);
+                ->route('login', $this->localeParams())
+                ->withErrors(['email' => __('admin.errors.mfa_lockout')]);
         }
 
         $validated = $request->validate([
@@ -85,7 +86,7 @@ class AdminController extends Controller
 
         if ($sessionCode === '' || now()->timestamp > $expiresAt) {
             return back()->withErrors([
-                'otp' => 'Kode OTP telah kedaluwarsa. Silakan kirim ulang kode baru.',
+                'otp' => __('admin.errors.mfa_expired'),
             ]);
         }
 
@@ -101,7 +102,7 @@ class AdminController extends Controller
             );
 
             return back()->withErrors([
-                'otp' => 'Kode OTP yang Anda masukkan tidak valid.',
+                'otp' => __('admin.errors.mfa_invalid'),
             ]);
         }
 
@@ -119,8 +120,8 @@ class AdminController extends Controller
         );
 
         return redirect()
-            ->route('admin.dashboard')
-            ->with('success', 'Verifikasi MFA berhasil. Selamat datang di Panel Verifikator HAM.');
+            ->route('admin.dashboard', $this->localeParams())
+            ->with('success', __('admin.flash.mfa_verified'));
     }
 
     public function resendMfa(Request $request): RedirectResponse
@@ -143,7 +144,7 @@ class AdminController extends Controller
             $request->ip()
         );
 
-        return back()->with('success', 'Kode OTP MFA baru telah diterbitkan (berlaku 5 menit).');
+        return back()->with('success', __('admin.flash.mfa_resent'));
     }
 
     public function index(Request $request): View
@@ -155,17 +156,21 @@ class AdminController extends Controller
             'pending' => Report::where('status', 'pending')->count(),
             'diproses' => Report::where('status', 'diproses')->count(),
             'selesai' => Report::where('status', 'selesai')->count(),
+            'ditolak' => Report::where('status', 'ditolak')->count(),
         ];
 
+        $likeOperator = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = Report::with('user')->latest();
 
         if ($request->filled('q')) {
-            $search = $request->input('q');
-            $query->where(function ($q) use ($search) {
-                $q->where('ticket_code', 'ILIKE', '%' . $search . '%')
-                    ->orWhere('title', 'ILIKE', '%' . $search . '%')
-                    ->orWhere('incident_location', 'ILIKE', '%' . $search . '%');
-            });
+            $search = trim((string) $request->input('q'));
+            if ($search !== '') {
+                $query->where(function ($q) use ($search, $likeOperator) {
+                    $q->where('ticket_code', $likeOperator, '%' . $search . '%')
+                        ->orWhere('title', $likeOperator, '%' . $search . '%')
+                        ->orWhere('incident_location', $likeOperator, '%' . $search . '%');
+                });
+            }
         }
 
         if ($request->filled('status') && $request->status !== 'all') {
@@ -212,13 +217,17 @@ class AdminController extends Controller
             $request->ip()
         );
 
-        return back()->with('success', "Status laporan {$report->ticket_code} berhasil diperbarui menjadi {$validated['statusSelect']}.");
+        return back()->with('success', __('admin.flash.status_updated', [
+            'ticket' => $report->ticket_code,
+            'status' => __('admin.statuses.' . $validated['statusSelect']),
+        ]));
     }
 
     public function securityLogs(Request $request): View
     {
         abort_if(\App\Support\PortfolioLock::isEnabled(), 404);
 
+        $likeOperator = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = SecurityLog::with('user')->latest('created_at');
 
         if ($request->filled('event_type') && $request->event_type !== 'all') {
@@ -227,16 +236,45 @@ class AdminController extends Controller
 
         if ($request->filled('q')) {
             $search = trim((string) $request->input('q'));
-            $query->where(function ($builder) use ($search) {
-                $builder->where('ip_address', 'ILIKE', '%' . $search . '%')
-                    ->orWhere('description', 'ILIKE', '%' . $search . '%')
-                    ->orWhere('event_type', 'ILIKE', '%' . $search . '%');
-            });
+            if ($search !== '') {
+                $query->where(function ($builder) use ($search, $likeOperator) {
+                    $builder->where('ip_address', $likeOperator, '%' . $search . '%')
+                        ->orWhere('description', $likeOperator, '%' . $search . '%')
+                        ->orWhere('event_type', $likeOperator, '%' . $search . '%');
+                });
+            }
         }
+
+        $logStats = [
+            'total' => (clone $query)->reorder()->count(),
+            'failed_or_locked' => (clone $query)->reorder()->whereIn('event_type', [
+                'LOGIN_FAILED',
+                'LOGIN_LOCKOUT',
+                'ADMIN_MFA_FAILED',
+                'ADMIN_MFA_LOCKOUT',
+            ])->count(),
+            'blocked_threats' => (clone $query)->reorder()->whereIn('event_type', [
+                'UNAUTHORIZED_ACCESS_403',
+                'MALICIOUS_UPLOAD_BLOCKED',
+                'RATE_LIMIT_EXCEEDED',
+            ])->count(),
+            'verified_auth' => (clone $query)->reorder()->whereIn('event_type', [
+                'ADMIN_MFA_VERIFIED',
+                'LOGIN_SUCCESS',
+            ])->count(),
+        ];
 
         $logs = $query->paginate(15)->withQueryString();
         $eventTypes = SecurityLog::select('event_type')->distinct()->orderBy('event_type')->pluck('event_type');
 
-        return view('admin.security-logs', compact('logs', 'eventTypes'));
+        return view('admin.security-logs', compact('logs', 'eventTypes', 'logStats'));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function localeParams(): array
+    {
+        return app()->getLocale() === 'en' ? ['lang' => 'en'] : [];
     }
 }
