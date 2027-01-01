@@ -4,6 +4,7 @@ import './password-toggle';
 import './file-upload';
 import './report-filter';
 import './location-autocomplete';
+import './demo-byte-counter';
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Admin Sidebar Drawer (layouts/admin)

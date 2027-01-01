@@ -26,11 +26,11 @@ class PortfolioLock
 
     public static function isAllowedRequest(Request $request): bool
     {
-        $realMethod = $request->getRealMethod();
-        if ($request->method() !== $realMethod) {
+        if (self::hasMethodSpoofing($request)) {
             return false;
         }
 
+        $realMethod = $request->getRealMethod();
         $allowedPaths = config('portfolio.allowed_paths', ['/']);
         if (
             in_array($realMethod, ['GET', 'HEAD'], true)
@@ -49,11 +49,11 @@ class PortfolioLock
             return false;
         }
 
-        $realMethod = $request->getRealMethod();
-        if ($request->method() !== $realMethod) {
+        if (self::hasMethodSpoofing($request)) {
             return false;
         }
 
+        $realMethod = $request->getRealMethod();
         $demoRoutes = config('portfolio.demo_routes');
         if (! is_array($demoRoutes)) {
             return false;
@@ -72,5 +72,13 @@ class PortfolioLock
         }
 
         return false;
+    }
+
+    private static function hasMethodSpoofing(Request $request): bool
+    {
+        return $request->method() !== $request->getRealMethod()
+            || $request->headers->has('X-HTTP-Method-Override')
+            || $request->request->has('_method')
+            || $request->query->has('_method');
     }
 }

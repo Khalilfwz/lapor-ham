@@ -81,6 +81,10 @@ return [
         'subtitle' => 'Pantau status penelaahan laporan secara transparan menggunakan kode tiket atau kata kunci.',
         'locked_title' => 'Pencarian Tiket & Pengajuan Aduan Dinonaktifkan',
         'locked_body' => 'Untuk menjaga keamanan dan privasi pada pratinjau publik mode demo portofolio, formulir pencarian tiket, detail laporan, dan pengajuan aduan baru dinonaktifkan sementara.',
+        'demo_title' => 'Mode Demo Interaktif (Stateless Cookie)',
+        'demo_body' => 'Jelajahi 3 laporan contoh dan simulasikan pengaduan baru tanpa menyimpan data warga asli ke database.',
+        'demo_cta' => 'Coba Demo Warga',
+        'demo_open_reports' => 'Buka Laporan Demo Saya',
         'search_label' => 'Kode tiket atau kata kunci laporan',
         'search_placeholder' => 'Kode tiket atau kata kunci (contoh: LHM-2026-001)...',
         'category_label' => 'Kategori Kasus',
@@ -185,6 +189,8 @@ return [
 
     'footer' => [
         'subtitle' => 'Sistem Pengaduan Pelanggaran HAM & Aspirasi Demokrasi Asta Cipta',
-        'copyright' => '© 2026 LaporHAM Civic-Tech Portal. Perlindungan Data & Hak Sipil Warga Negara.',
+        'copyright' => '© 2027 LaporHAM Civic-Tech Portal. Perlindungan Data & Hak Sipil Warga Negara.',
+        'demo_note' => 'Mode demo portofolio aktif: seluruh aksi simulasi berjalan di cookie terenkripsi sementara tanpa penulisan ke database atau disk server.',
+        'locked_note' => 'Mode pratinjau portofolio terbatas aktif: fitur autentikasi, pelaporan, dan panel admin dinonaktifkan.',
     ],
 ];
