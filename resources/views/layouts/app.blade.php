@@ -1,31 +1,35 @@
 @php
     $portfolioLocked = \App\Support\PortfolioLock::isEnabled();
+    $demoEnabled = \App\Support\PortfolioLock::isDemoEnabled();
+    $demoAuthed = $demoEnabled && \App\Support\DemoSession::isAuthenticated(request());
     $currentLocale = app()->getLocale() === 'en' ? 'en' : 'id';
     $isEn = $currentLocale === 'en';
     $langQuery = $isEn ? ['lang' => 'en'] : [];
-    $langQueryBase = $portfolioLocked ? [] : \Illuminate\Support\Arr::except(request()->query(), ['lang']);
+    $langQueryBase = ($portfolioLocked && ! $demoEnabled)
+        ? []
+        : \Illuminate\Support\Arr::except(request()->query(), ['lang']);
     $currentBaseUrl = request()->url();
     $idUrl = $currentBaseUrl . ($langQueryBase !== [] ? '?' . http_build_query($langQueryBase) : '');
     $enUrl = $currentBaseUrl . '?' . http_build_query(array_merge($langQueryBase, ['lang' => 'en']));
     $homeHref = route('home', $langQuery);
 
     $isHome = request()->routeIs('home');
-    $isReportsList = ! $portfolioLocked && request()->routeIs('reports.index', 'reports.show');
-    $isReportsCreate = ! $portfolioLocked && request()->routeIs('reports.create');
+    $isReportsList = (! $portfolioLocked || $demoAuthed) && request()->routeIs('reports.index', 'reports.show');
+    $isReportsCreate = (! $portfolioLocked || $demoAuthed) && request()->routeIs('reports.create');
     $isProfileArea = ! $portfolioLocked && request()->routeIs('profile.*');
     $isAdminArea = ! $portfolioLocked && request()->routeIs('admin.*');
     $isAdmin = ! $portfolioLocked && auth()->check() && auth()->user()->role === 'admin';
     $isCitizen = ! $portfolioLocked && auth()->check() && in_array(auth()->user()->role, ['user', 'warga'], true);
-    $isAuthNav = ! $portfolioLocked && auth()->check();
+    $isAuthNav = (! $portfolioLocked && auth()->check()) || $demoAuthed;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $currentLocale }}" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @unless($portfolioLocked)
+    @if(! $portfolioLocked || $demoEnabled)
         <meta name="csrf-token" content="{{ csrf_token() }}">
-    @endunless
+    @endif
     @if($portfolioLocked)
         <meta name="robots" content="noindex, nofollow">
     @endif
@@ -40,7 +44,6 @@
     <header id="main-navbar" class="sticky top-0 z-50 h-[72px] bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] transition-all duration-300">
         <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 lg:gap-6">
 
-            <!-- Brand Logo (Left, preserves ?lang=en) -->
             <a href="{{ $homeHref }}"
                class="flex items-center gap-2.5 group shrink-0 rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2">
                 <img src="{{ asset('images/logo-laporham.svg') }}" alt="{{ __('home.nav.logo_alt') }}" class="h-8 w-8 object-contain transition-transform duration-200 group-hover:scale-105">
@@ -49,7 +52,6 @@
                 </span>
             </a>
 
-            <!-- Navigation Links + Language Switcher + Optional Auth -->
             <div class="{{ $isAuthNav ? 'hidden lg:flex' : 'hidden md:flex' }} items-center gap-5 lg:gap-7">
                 <nav class="flex items-center gap-5 lg:gap-7" aria-label="{{ __('home.nav.aria_main') }}">
                     <a href="{{ $isHome ? '#beranda' : $homeHref }}"
@@ -73,7 +75,18 @@
                         <span class="nav-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] w-0 opacity-0 rounded-full bg-[#DC2626] transition-all duration-300"></span>
                     </a>
 
-                    @unless($portfolioLocked)
+                    @if($demoAuthed)
+                        <a href="{{ route('reports.index', $langQuery) }}"
+                           class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-2 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ $isReportsList ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                            <span>{{ __('home.nav.my_reports') }}</span>
+                            <span class="nav-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-[#DC2626] transition-all duration-300 {{ $isReportsList ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
+                        </a>
+                        <a href="{{ route('reports.create', $langQuery) }}"
+                           class="nav-link whitespace-nowrap shrink-0 relative inline-flex items-center py-2 px-1 rounded-md text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ $isReportsCreate ? 'text-[#bb0112] font-semibold' : 'font-medium text-slate-600 hover:text-[#131b2e]' }}">
+                            <span>{{ __('home.nav.create_report') }}</span>
+                            <span class="nav-indicator absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-[#DC2626] transition-all duration-300 {{ $isReportsCreate ? 'w-6 opacity-100' : 'w-0 opacity-0' }}"></span>
+                        </a>
+                    @elseif(! $portfolioLocked)
                         @auth
                             @if($isCitizen)
                                 <a href="{{ route('reports.index', $langQuery) }}"
@@ -94,7 +107,7 @@
                                 </a>
                             @endif
                         @endauth
-                    @endunless
+                    @endif
                 </nav>
 
                 <!-- Stateless ID | EN Switcher -->
@@ -114,17 +127,34 @@
                     </a>
                 </div>
 
-                @unless($portfolioLocked)
+                @if($demoEnabled)
+                    <div class="flex items-center gap-3 shrink-0 pl-4 border-l border-[#E2E8F0]">
+                        @if($demoAuthed)
+                            <form action="{{ route('logout', $langQuery) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                        class="min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-[#0F172A] bg-white hover:bg-red-50 hover:text-[#B91C1C] border border-slate-300 hover:border-red-300 rounded-xl shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2">
+                                    {{ __('home.nav.logout') }}
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('login', $langQuery) }}"
+                               class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#DC2626] border border-[#B91C1C] hover:bg-[#B91C1C] shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('login') ? 'ring-2 ring-[#DC2626]/30 ring-offset-1' : '' }}">
+                                {{ __('home.nav.login') }}
+                            </a>
+                        @endif
+                    </div>
+                @elseif(! $portfolioLocked)
                     <div class="flex items-center gap-3 shrink-0 pl-4 border-l border-[#E2E8F0]">
                         @guest
                             <a href="{{ route('login', $langQuery) }}"
-                                class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] hover:bg-slate-50 shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('login') ? 'ring-2 ring-[#0F172A]/20 bg-slate-100 border-[#0F172A]' : '' }}">
-                                 {{ __('home.nav.login') }}
-                             </a>
+                               class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] hover:bg-slate-50 shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('login') ? 'ring-2 ring-[#0F172A]/20 bg-slate-100 border-[#0F172A]' : '' }}">
+                                {{ __('home.nav.login') }}
+                            </a>
                             <a href="{{ route('register', $langQuery) }}"
-                                class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#DC2626] border border-[#B91C1C] hover:bg-[#B91C1C] shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('register') ? 'ring-2 ring-[#DC2626]/30 ring-offset-1' : '' }}">
-                                 {{ __('home.nav.register') }}
-                             </a>
+                               class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold tracking-tight text-white bg-[#DC2626] border border-[#B91C1C] hover:bg-[#B91C1C] shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 {{ request()->routeIs('register') ? 'ring-2 ring-[#DC2626]/30 ring-offset-1' : '' }}">
+                                {{ __('home.nav.register') }}
+                            </a>
                         @endguest
 
                         @auth
@@ -153,10 +183,10 @@
                             </div>
                         @endauth
                     </div>
-                @endunless
+                @endif
             </div>
 
-            <!-- Mobile / Tablet Right Controls (Language Switch + Hamburger) -->
+            <!-- Mobile / Tablet Right Controls -->
             <div class="flex {{ $isAuthNav ? 'lg:hidden' : 'md:hidden' }} items-center gap-2 shrink-0">
                 <div role="group" aria-label="{{ __('home.nav.lang_switch_label') }}"
                      class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200">
@@ -189,10 +219,6 @@
         </div>
     </header>
 
-    @if($portfolioLocked)
-        <x-portfolio-banner />
-    @endif
-
     <!-- Mobile Backdrop & Right Slide-Over Drawer -->
     <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-300 {{ $isAuthNav ? 'lg:hidden' : 'md:hidden' }}"></div>
 
@@ -212,7 +238,21 @@
             </button>
         </div>
 
-        @unless($portfolioLocked)
+        @if($demoAuthed)
+            <div class="px-5 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center text-sm font-bold shrink-0">
+                        D
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-[#0F172A] truncate">{{ __('demo.common.reporter_name') }}</p>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#B91C1C]">
+                            {{ __('demo.common.nav_role') }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        @elseif(! $portfolioLocked)
             @auth
                 <div class="px-5 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0]">
                     <div class="flex items-center gap-3">
@@ -228,7 +268,7 @@
                     </div>
                 </div>
             @endauth
-        @endunless
+        @endif
 
         <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
             <p class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{{ __('home.nav.main_section') }}</p>
@@ -248,7 +288,21 @@
                 <span>{{ __('home.nav.pillars') }}</span>
             </a>
 
-            @unless($portfolioLocked)
+            @if($demoAuthed)
+                <div class="pt-4 pb-1">
+                    <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{{ __('home.nav.account_section') }}</p>
+                </div>
+                <a href="{{ route('reports.index', $langQuery) }}"
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReportsList ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">assignment</span>
+                    <span>{{ __('home.nav.my_reports') }}</span>
+                </a>
+                <a href="{{ route('reports.create', $langQuery) }}"
+                   class="min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isReportsCreate ? 'bg-red-50 text-[#bb0112] font-semibold border border-red-100' : 'font-medium text-slate-700 hover:bg-slate-100' }}">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">add_circle</span>
+                    <span>{{ __('home.nav.create_report') }}</span>
+                </a>
+            @elseif(! $portfolioLocked)
                 @auth
                     <div class="pt-4 pb-1">
                         <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{{ __('home.nav.account_section') }}</p>
@@ -277,11 +331,10 @@
                         <span>{{ __('home.nav.profile_settings') }}</span>
                     </a>
                 @endauth
-            @endunless
+            @endif
         </nav>
 
         <div class="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0 space-y-3">
-            <!-- Mobile Drawer Language Switcher -->
             <div role="group" aria-label="{{ __('home.nav.lang_switch_label') }}" class="grid grid-cols-2 gap-2">
                 <a href="{{ $idUrl }}"
                    hreflang="id"
@@ -297,16 +350,32 @@
                 </a>
             </div>
 
-            @unless($portfolioLocked)
+            @if($demoEnabled)
+                @if($demoAuthed)
+                    <form action="{{ route('logout', $langQuery) }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                                class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#B91C1C] bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-all cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                            <span>{{ __('home.nav.logout') }}</span>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login', $langQuery) }}"
+                       class="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] shadow-xs transition-all">
+                        {{ __('home.nav.login') }}
+                    </a>
+                @endif
+            @elseif(! $portfolioLocked)
                 @guest
                     <div class="grid grid-cols-2 gap-2.5">
                         <a href="{{ route('login', $langQuery) }}"
-                            class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] transition-all">
-                             {{ __('home.nav.login') }}
+                           class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:border-[#0F172A] transition-all">
+                            {{ __('home.nav.login') }}
                         </a>
                         <a href="{{ route('register', $langQuery) }}"
-                            class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] shadow-xs transition-all">
-                             {{ __('home.nav.register') }}
+                           class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] shadow-xs transition-all">
+                            {{ __('home.nav.register') }}
                         </a>
                     </div>
                 @endguest
@@ -321,12 +390,12 @@
                         </button>
                     </form>
                 @endauth
-            @endunless
+            @endif
         </div>
     </aside>
 
-    <!-- Global Alert & Toast Notifications (dinonaktifkan di halaman Auth; dirender inline di kolom kanan) -->
-    @unless($portfolioLocked || View::hasSection('hide_global_alerts') || request()->routeIs('login', 'register', 'password.request', 'password.reset'))
+    <!-- Global Alert & Toast Notifications -->
+    @if((! $portfolioLocked || $demoEnabled) && ! View::hasSection('hide_global_alerts') && ! request()->routeIs('login', 'register', 'password.request', 'password.reset'))
         @if(session('success') || session('status') || session('warning') || session('error') || $errors->any())
             <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2.5 w-[calc(100%-2rem)] max-w-md pointer-events-none">
                 @if(session('success'))
@@ -385,30 +454,37 @@
                 @endif
             </div>
         @endif
-    @endunless
+    @endif
 
     <!-- Main Content -->
     <main class="flex-1">
         @yield('content')
     </main>
 
-    <!-- Minimal Dark Footer with Clear Separation -->
+    <!-- Minimal Dark Footer -->
     <footer class="bg-[#070D17] text-slate-300 border-t border-white/15 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-white/20 shrink-0">
-                    <img src="{{ asset('images/logo-laporham.svg') }}" alt="{{ __('home.nav.logo_alt') }}" class="h-full w-full object-contain">
-                </span>
-                <div>
-                    <p class="font-display font-bold text-white text-sm tracking-wide">
-                        LAPORHAM<span class="text-[#DC2626]">.</span>
-                    </p>
-                    <p class="text-xs text-slate-400">{{ __('home.footer.subtitle') }}</p>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col gap-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-white/20 shrink-0">
+                        <img src="{{ asset('images/logo-laporham.svg') }}" alt="{{ __('home.nav.logo_alt') }}" class="h-full w-full object-contain">
+                    </span>
+                    <div>
+                        <p class="font-display font-bold text-white text-sm tracking-wide">
+                            LAPORHAM<span class="text-[#DC2626]">.</span>
+                        </p>
+                        <p class="text-xs text-slate-400">{{ __('home.footer.subtitle') }}</p>
+                    </div>
                 </div>
+                <p class="text-xs text-slate-400 text-center md:text-right">
+                    {{ __('home.footer.copyright') }}
+                </p>
             </div>
-            <p class="text-xs text-slate-400 text-center md:text-right">
-                {{ __('home.footer.copyright') }}
-            </p>
+            @if($portfolioLocked)
+                <p class="pt-4 border-t border-white/10 text-xs text-slate-400 text-center md:text-left">
+                    {{ $demoEnabled ? __('home.footer.demo_note') : __('home.footer.locked_note') }}
+                </p>
+            @endif
         </div>
     </footer>
 

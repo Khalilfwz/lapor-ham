@@ -81,6 +81,10 @@ return [
         'subtitle' => 'Track the review status of your report transparently using a ticket code or keyword.',
         'locked_title' => 'Ticket Search & Report Submission Disabled',
         'locked_body' => 'To protect security and privacy during this public portfolio preview, ticket lookup, report details, and new submissions are temporarily disabled.',
+        'demo_title' => 'Interactive Demo Mode (Stateless Cookie)',
+        'demo_body' => 'Explore 3 sample reports and submit a simulated complaint without writing real citizen data to a database.',
+        'demo_cta' => 'Try Citizen Demo',
+        'demo_open_reports' => 'Open My Demo Reports',
         'search_label' => 'Ticket code or report keyword',
         'search_placeholder' => 'Ticket code or keyword (e.g., LHM-2026-001)...',
         'category_label' => 'Case Category',
@@ -185,6 +189,8 @@ return [
 
     'footer' => [
         'subtitle' => 'Human Rights Violation Reporting & Asta Cita Democratic Aspiration System',
-        'copyright' => '© 2026 LaporHAM Civic-Tech Portal. Protecting Civic Data & Citizen Rights.',
+        'copyright' => '© 2027 LaporHAM Civic-Tech Portal. Protecting Civic Data & Citizen Rights.',
+        'demo_note' => 'Portfolio demo mode is active: simulated actions run in a temporary encrypted cookie with zero database or server disk writes.',
+        'locked_note' => 'Restricted portfolio preview mode is active: authentication, reporting, and the admin panel are disabled.',
     ],
 ];

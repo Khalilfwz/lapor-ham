@@ -16,18 +16,24 @@ Route::get('/robots.txt', function () {
         : "User-agent: *\nDisallow:\n";
 
     return response($body, 200)
-         ->header('Content-Type', 'text/plain; charset=UTF-8');
+        ->header('Content-Type', 'text/plain; charset=UTF-8');
 })->name('robots');
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->middleware('demo.auth')
+    ->name('login');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('demo.auth')
+    ->name('login.post');
 
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:5,1')
     ->name('register.post');
 
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('demo.auth')
+    ->name('logout');
 
 // Forgot & Reset Password (Non-Enumerating)
 Route::get('/lupa-sandi', [AuthController::class, 'showForgotPassword'])->name('password.request');
@@ -39,21 +45,24 @@ Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])
     ->middleware('throttle:5,1')
     ->name('password.update');
 
-// Authenticated Citizen & Profile Routes
-Route::middleware('auth')->group(function () {
+// Authenticated Citizen & Demo Mode Report Routes (citizen.auth mendelegasikan ke auth saat demo off)
+Route::middleware('citizen.auth')->group(function () {
     Route::get('/laporan-saya', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/buat', [ReportController::class, 'create'])->name('reports.create');
-    Route::post('/laporan', [ReportController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('reports.store');
     Route::get('/laporan/{id}', [ReportController::class, 'show'])
         ->whereNumber('id')
         ->name('reports.show');
     Route::get('/laporan/{id}/bukti', [ReportController::class, 'downloadEvidence'])
         ->whereNumber('id')
         ->name('reports.evidence');
+});
 
-    // User Profile Management
+Route::post('/laporan', [ReportController::class, 'store'])
+    ->middleware(['throttle:5,1', 'citizen.auth'])
+    ->name('reports.store');
+
+// User Profile Management (tetap auth asli; 404 saat demo/lock)
+Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');

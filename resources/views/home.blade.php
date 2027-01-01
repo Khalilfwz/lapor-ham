@@ -5,7 +5,10 @@
 @section('content')
     @php
         $portfolioLocked = \App\Support\PortfolioLock::isEnabled();
+        $demoEnabled = \App\Support\PortfolioLock::isDemoEnabled();
+        $demoAuthed = $demoEnabled && \App\Support\DemoSession::isAuthenticated(request());
         $isEn = app()->getLocale() === 'en';
+        $langQuery = $isEn ? ['lang' => 'en'] : [];
         $resetHref = $isEn ? route('home', ['lang' => 'en']) : route('home');
 
         $pillars = [
@@ -178,15 +181,34 @@
                     </p>
 
                     @if($portfolioLocked)
-                        <div class="mt-6 w-full p-4 sm:p-5 rounded-xl bg-amber-50/90 border border-amber-200 shadow-xs text-amber-950 flex items-start gap-3">
-                            <span class="material-symbols-outlined text-[18px] text-amber-700 shrink-0 mt-0.5" aria-hidden="true">lock</span>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-amber-950">{{ __('home.tracking.locked_title') }}</p>
-                                <p class="text-xs sm:text-[13px] text-amber-900 mt-1 leading-relaxed">
-                                    {{ __('home.tracking.locked_body') }}
-                                </p>
+                        @if($demoEnabled)
+                            <div class="mt-6 w-full p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="material-symbols-outlined text-[19px] text-[#bb0112] shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-[#0F172A]">{{ __('home.tracking.demo_title') }}</p>
+                                        <p class="text-xs sm:text-[13px] text-slate-600 mt-1 leading-relaxed">
+                                            {{ __('home.tracking.demo_body') }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <a href="{{ $demoAuthed ? route('reports.index', $langQuery) : route('login', $langQuery) }}"
+                                   class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#bb0112] hover:bg-[#99000e] text-white text-sm font-semibold shadow-xs active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bb0112] focus-visible:ring-offset-2">
+                                    <span>{{ $demoAuthed ? __('home.tracking.demo_open_reports') : __('home.tracking.demo_cta') }}</span>
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                                </a>
                             </div>
-                        </div>
+                        @else
+                            <div class="mt-6 w-full p-4 sm:p-5 rounded-xl bg-amber-50/90 border border-amber-200 shadow-xs text-amber-950 flex items-start gap-3">
+                                <span class="material-symbols-outlined text-[18px] text-amber-700 shrink-0 mt-0.5" aria-hidden="true">lock</span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-amber-950">{{ __('home.tracking.locked_title') }}</p>
+                                    <p class="text-xs sm:text-[13px] text-amber-900 mt-1 leading-relaxed">
+                                        {{ __('home.tracking.locked_body') }}
+                                    </p>
+                                </div>
+                            </div>
+                        @endif
                     @else
                         <div class="mt-6 w-full bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm">
                             <form action="{{ route('home') }}" method="GET" id="trackingForm" class="flex flex-col gap-3">
