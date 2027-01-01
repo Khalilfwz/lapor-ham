@@ -55,7 +55,7 @@ class AuthController extends Controller
 
             return back()
                 ->withErrors([
-                    'email' => "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {$waitLabel}.",
+                    'email' => __('auth_pages.messages.login_throttled', ['wait' => $waitLabel]),
                 ])
                 ->onlyInput('email');
         }
@@ -94,14 +94,14 @@ class AuthController extends Controller
 
                 return back()
                     ->withErrors([
-                        'email' => "Terlalu banyak percobaan masuk. Akun dikunci sementara; silakan coba lagi dalam {$waitLabel}.",
+                        'email' => __('auth_pages.messages.login_locked', ['wait' => $waitLabel]),
                     ])
                     ->onlyInput('email');
             }
 
             return back()
                 ->withErrors([
-                    'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
+                    'email' => __('auth_pages.messages.invalid_credentials'),
                 ])
                 ->onlyInput('email');
         }
@@ -123,7 +123,7 @@ class AuthController extends Controller
 
         return redirect()
             ->route('home')
-            ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+            ->with('success', __('auth_pages.messages.login_success', ['name' => $user->name]));
     }
 
     public function showRegister(): View
@@ -166,7 +166,7 @@ class AuthController extends Controller
 
         return redirect()
             ->route('home')
-            ->with('success', 'Registrasi akun berhasil! Selamat datang di LaporHAM.');
+            ->with('success', __('auth_pages.messages.register_success'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -190,7 +190,7 @@ class AuthController extends Controller
 
         return redirect()
             ->route('home')
-            ->with('success', 'Anda telah keluar dari sesi LaporHAM.');
+            ->with('success', __('auth_pages.messages.logout_success'));
     }
 
     public function showForgotPassword(): View
@@ -238,7 +238,7 @@ class AuthController extends Controller
 
         return back()->with(
             'status',
-            'Jika alamat email tersebut terdaftar di sistem kami, tautan pengaturan ulang kata sandi telah disiapkan.'
+             __('auth_pages.messages.reset_link_sent')
         );
     }
 
@@ -286,12 +286,12 @@ class AuthController extends Controller
         if ($status === Password::PASSWORD_RESET) {
             return redirect()
                 ->route('login')
-                ->with('status', 'Kata sandi Anda berhasil diperbarui. Silakan masuk dengan kata sandi baru.');
+                ->with('status', __('auth_pages.messages.password_reset_success'));
         }
 
         return back()
             ->withInput($request->only('email'))
-            ->withErrors(['email' => 'Token pengaturan ulang kata sandi tidak valid atau telah kedaluwarsa.']);
+            ->withErrors(['email' => __('auth_pages.messages.reset_token_invalid')]);
     }
 
     private function loginThrottleKey(string $email, string $ip): string
@@ -304,15 +304,22 @@ class AuthController extends Controller
         $seconds = max(1, $seconds);
 
         if ($seconds < 60) {
-            return "{$seconds} detik";
+            return __('auth_pages.messages.duration_seconds', ['seconds' => $seconds]);
         }
 
         $minutes = intdiv($seconds, 60);
         $remainingSeconds = $seconds % 60;
 
         return $remainingSeconds > 0
-            ? "{$minutes} menit {$remainingSeconds} detik ({$seconds} detik)"
-            : "{$minutes} menit ({$seconds} detik)";
+        ? __('auth_pages.messages.duration_minutes_seconds', [
+                'minutes' => $minutes,
+                'rem' => $remainingSeconds,
+                'seconds' => $seconds,
+            ])
+            : __('auth_pages.messages.duration_minutes', [
+                'minutes' => $minutes,
+                'seconds' => $seconds,
+            ]);
     }
 
     private function recordSecurityEvent(string $eventType, string $description, Request $request, ?int $userId = null): void

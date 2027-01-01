@@ -1,3 +1,10 @@
+import './ui-interactions';
+import './scroll-spy';
+import './password-toggle';
+import './file-upload';
+import './report-filter';
+import './location-autocomplete';
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Admin Sidebar Drawer (layouts/admin)
     const adminSidebar = document.getElementById('admin-sidebar');
@@ -35,60 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
         revealEls.forEach((el) => el.classList.add('is-revealed'));
     }
 
-    // 3. Scroll-spy for home anchor links (reads data-home-route="1" on body)
-    const isHomeRoute = document.body.dataset.homeRoute === '1';
-    const navLinks = document.querySelectorAll('.nav-link[data-nav-target]');
-    if (isHomeRoute && navLinks.length > 0) {
-        const sections = Array.from(navLinks)
-            .map((link) => document.getElementById(link.dataset.navTarget))
-            .filter(Boolean);
-
-        const setActiveNav = (targetId) => {
-            navLinks.forEach((link) => {
-                const indicator = link.querySelector('.nav-indicator');
-                const active = link.dataset.navTarget === targetId;
-                link.classList.toggle('text-[#bb0112]', active);
-                link.classList.toggle('font-semibold', active);
-                link.classList.toggle('text-slate-600', !active);
-                link.classList.toggle('font-medium', !active);
-                if (indicator) {
-                    indicator.classList.toggle('w-6', active);
-                    indicator.classList.toggle('opacity-100', active);
-                    indicator.classList.toggle('w-0', !active);
-                    indicator.classList.toggle('opacity-0', !active);
-                }
-            });
-        };
-
-        if (sections.length > 0) {
-            const onScroll = () => {
-                let current = sections[0].id;
-                const scrollY = window.scrollY + 140;
-                sections.forEach((sec) => {
-                    if (sec.offsetTop <= scrollY) {
-                        current = sec.id;
-                    }
-                });
-                setActiveNav(current);
-            };
-            window.addEventListener('scroll', onScroll, { passive: true });
-            onScroll();
-        }
-    }
-
-    // 4. Password Visibility Toggle (login, register, reset-password, profile/edit)
-    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const input = document.getElementById(btn.dataset.togglePassword);
-            const icon = btn.querySelector('.material-symbols-outlined');
-            if (!input || !icon) return;
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            icon.textContent = isHidden ? 'visibility_off' : 'visibility';
-        });
-    });
-
-    // 5. Live Password Strength Meter & Checklist (register & reset-password)
+    // 3. Live Password Strength Meter & Checklist (register & reset-password)
     const passwordInput = document.getElementById('password');
     const confirmInput = document.getElementById('password_confirmation');
     const progressBar = document.getElementById('password-progress-bar');
@@ -140,7 +94,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (charCounter) {
-                charCounter.textContent = `${len} / 8 karakter`;
+                const unit = charCounter.dataset.counterUnit || (document.documentElement.lang === 'en' ? 'characters' : 'karakter');
+                charCounter.textContent = `${len} / 8 ${unit}`;
                 charCounter.classList.toggle('text-emerald-600', allSatisfied);
                 charCounter.classList.toggle('font-semibold', allSatisfied);
                 charCounter.classList.toggle('text-slate-500', !allSatisfied);
@@ -152,206 +107,180 @@ document.addEventListener('DOMContentLoaded', () => {
         evaluatePassword();
     }
 
-    // 6. Report Creation Form: Evidence File Preview & Nominatim Location Lookup (reports/create)
-    const locationInput = document.getElementById('incident_location');
-    const resultsBox = document.getElementById('location-results');
-    const statusText = document.getElementById('location-status');
-    const geolocateBtn = document.getElementById('btn-geolocate');
-    const evidenceInput = document.getElementById('evidence');
-    const evidenceFilename = document.getElementById('evidence-filename');
-
-    if (evidenceInput && evidenceFilename) {
-        evidenceInput.addEventListener('change', () => {
-            if (evidenceInput.files && evidenceInput.files.length > 0) {
-                evidenceFilename.textContent = 'Berkas terpilih: ' + evidenceInput.files[0].name;
-                evidenceFilename.classList.add('text-navy', 'font-medium');
-            }
-        });
-    }
-
-    if (locationInput && resultsBox && statusText) {
-        let debounceTimer = null;
-
-        const renderLocations = (items) => {
-            resultsBox.innerHTML = '';
-            if (!items || items.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'px-4 py-3 text-xs text-slate-500';
-                empty.textContent = 'Lokasi tidak ditemukan. Anda tetap dapat mengetik alamat secara manual.';
-                resultsBox.appendChild(empty);
-                resultsBox.classList.remove('hidden');
-                return;
-            }
-
-            items.forEach((item) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'w-full text-left px-4 py-3 hover:bg-slate-50 flex items-start gap-2.5 transition-colors cursor-pointer';
-
-                const icon = document.createElement('span');
-                icon.className = 'material-symbols-outlined text-[18px] text-crimson shrink-0 mt-0.5';
-                icon.textContent = 'place';
-
-                const label = document.createElement('span');
-                label.className = 'text-xs font-medium text-navy leading-relaxed';
-                label.textContent = item.display_name;
-
-                btn.appendChild(icon);
-                btn.appendChild(label);
-
-                btn.addEventListener('click', () => {
-                    locationInput.value = item.display_name;
-                    resultsBox.classList.add('hidden');
-                    statusText.textContent = 'Lokasi dipilih dari peta OpenStreetMap.';
-                });
-
-                resultsBox.appendChild(btn);
-            });
-
-            resultsBox.classList.remove('hidden');
-        };
-
-        locationInput.addEventListener('input', () => {
-            const query = locationInput.value.trim();
-            clearTimeout(debounceTimer);
-
-            if (query.length < 3) {
-                resultsBox.classList.add('hidden');
-                return;
-            }
-
-            debounceTimer = setTimeout(async () => {
-                try {
-                    statusText.textContent = 'Mencari saran lokasi...';
-                    const url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=id&limit=5&q=' + encodeURIComponent(query);
-                    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-                    const data = await res.json();
-                    renderLocations(data);
-                    statusText.textContent = 'Pilih salah satu hasil atau lanjutkan mengetik manual.';
-                } catch {
-                    resultsBox.classList.add('hidden');
-                    statusText.textContent = 'Gagal memuat saran otomatis. Silakan ketik alamat secara manual.';
-                }
-            }, 400);
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!locationInput.contains(e.target) && !resultsBox.contains(e.target)) {
-                resultsBox.classList.add('hidden');
-            }
-        });
-
-        if (geolocateBtn) {
-            geolocateBtn.addEventListener('click', () => {
-                if (!navigator.geolocation) {
-                    statusText.textContent = 'Browser Anda tidak mendukung fitur geolokasi.';
-                    return;
-                }
-                statusText.textContent = 'Mengambil koordinat lokasi Anda...';
-                navigator.geolocation.getCurrentPosition(
-                    async (pos) => {
-                        try {
-                            const { latitude, longitude } = pos.coords;
-                            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`;
-                            const res = await fetch(url, { headers: { Accept: 'application/json' } });
-                            const data = await res.json();
-                            if (data && data.display_name) {
-                                locationInput.value = data.display_name;
-                                statusText.textContent = 'Alamat berhasil diisi berdasarkan lokasi Anda saat ini.';
-                            } else {
-                                locationInput.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-                                statusText.textContent = 'Koordinat lokasi berhasil diambil.';
-                            }
-                        } catch {
-                            statusText.textContent = 'Gagal mengonversi koordinat ke alamat. Silakan ketik manual.';
-                        }
-                    },
-                    () => {
-                        statusText.textContent = 'Izin lokasi ditolak atau tidak tersedia.';
-                    },
-                    { enableHighAccuracy: true, timeout: 8000 }
-                );
-            });
-        }
-    }
-
-    // 7. Admin Dashboard: Live Table Filter & Quick Verification Drawer (admin/dashboard)
+    // 4. Admin Dashboard: Live Filter & Full-Width Quick Verification Panel (admin/dashboard)
     const adminSearchInput = document.getElementById('searchInput');
     const adminStatusFilter = document.getElementById('statusFilter');
     const adminCategoryFilter = document.getElementById('categoryFilter');
-    const adminTableRows = document.querySelectorAll('#reportTableBody tr.report-row');
+    const adminDesktopWrap = document.getElementById('admin-desktop-table-wrap');
+    const adminMobileWrap = document.getElementById('admin-mobile-cards');
+    const adminFilterEmpty = document.getElementById('admin-filter-empty');
+    const adminTableRows = Array.from(document.querySelectorAll('#reportTableBody tr.report-row'));
+    const adminMobileCards = Array.from(document.querySelectorAll('#admin-mobile-cards article.report-card'));
+    const adminAllItems = [...adminTableRows, ...adminMobileCards];
 
-    if (adminSearchInput && adminStatusFilter && adminCategoryFilter && adminTableRows.length > 0) {
-        const filterTable = () => {
-            const query = adminSearchInput.value.toLowerCase();
+    const isSameOriginUrl = (candidate) => {
+        if (!candidate) return false;
+        try {
+            const parsed = new URL(candidate, window.location.origin);
+            return parsed.origin === window.location.origin;
+        } catch {
+            return false;
+        }
+    };
+
+    if (adminSearchInput && adminStatusFilter && adminCategoryFilter && adminAllItems.length > 0) {
+        const filterAdminItems = () => {
+            const query = adminSearchInput.value.trim().toLowerCase();
             const status = adminStatusFilter.value;
             const category = adminCategoryFilter.value;
+            const visibleIds = new Set();
 
-            adminTableRows.forEach((row) => {
-                const ticket = (row.dataset.ticket || '').toLowerCase();
-                const title = (row.dataset.title || '').toLowerCase();
-                const rowStatus = row.dataset.status || '';
-                const rowCategory = row.dataset.category || '';
+            adminAllItems.forEach((item) => {
+                const ticket = (item.dataset.ticket || '').toLowerCase();
+                const title = (item.dataset.title || '').toLowerCase();
+                const location = (item.dataset.location || '').toLowerCase();
+                const rowStatus = item.dataset.status || '';
+                const rowCategory = item.dataset.category || '';
 
-                const matchesSearch = ticket.includes(query) || title.includes(query);
+                const matchesSearch = query === '' || ticket.includes(query) || title.includes(query) || location.includes(query);
                 const matchesStatus = !status || status === 'all' || rowStatus === status;
                 const matchesCategory = !category || category === 'all' || rowCategory === category;
+                const visible = matchesSearch && matchesStatus && matchesCategory;
 
-                row.classList.toggle('hidden', !(matchesSearch && matchesStatus && matchesCategory));
+                item.classList.toggle('hidden', !visible);
+                if (visible) {
+                    visibleIds.add(item.dataset.id || item);
+                }
             });
+
+            const visibleCount = visibleIds.size;
+
+            if (adminDesktopWrap) {
+                adminDesktopWrap.classList.toggle('md:block', visibleCount > 0);
+                adminDesktopWrap.classList.toggle('md:hidden', visibleCount === 0);
+            }
+
+            if (adminMobileWrap) {
+                adminMobileWrap.classList.toggle('hidden', visibleCount === 0);
+            }
+
+            if (adminFilterEmpty) {
+                adminFilterEmpty.classList.toggle('hidden', visibleCount > 0);
+            }
         };
 
-        adminSearchInput.addEventListener('input', filterTable);
-        adminStatusFilter.addEventListener('change', filterTable);
-        adminCategoryFilter.addEventListener('change', filterTable);
+        adminSearchInput.addEventListener('input', filterAdminItems);
+        adminStatusFilter.addEventListener('change', filterAdminItems);
+        adminCategoryFilter.addEventListener('change', filterAdminItems);
     }
 
     const verificationForm = document.getElementById('verificationForm');
+    const verificationPanel = document.getElementById('quick-verification-panel');
+
     if (verificationForm) {
+        const previewTicket = document.getElementById('previewTicket');
+        const previewTitle = document.getElementById('previewTitle');
+        const previewSummary = document.getElementById('previewSummary');
+        const previewReporter = document.getElementById('previewReporter');
+        const previewMaskedNik = document.getElementById('previewMaskedNik');
+        const previewMaskedPhone = document.getElementById('previewMaskedPhone');
+        const previewLocation = document.getElementById('previewLocation');
+        const previewDate = document.getElementById('previewDate');
+        const statusSelect = document.getElementById('statusSelect');
+        const saveStatusBtn = document.getElementById('saveStatusBtn');
+        const detailWrapper = document.getElementById('previewDetailWrapper');
+        const detailLink = document.getElementById('previewDetailLink');
+        const followUpNotes = document.getElementById('followUpNotes');
+        const headingPrefix = (previewTitle && previewTitle.dataset.headingPrefix) ? previewTitle.dataset.headingPrefix : '';
+
         document.querySelectorAll('[data-select-ticket]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const row = btn.closest('tr.report-row');
-                if (!row) return;
+                const container = btn.closest('tr.report-row, article.report-card');
+                if (!container) return;
 
-                const reportId = row.dataset.id;
-                const ticketCode = row.dataset.ticket;
-                const currentStatus = row.dataset.status;
-                const title = row.dataset.title;
+                const reportId = container.dataset.id || '';
+                const ticketCode = container.dataset.ticket || '';
+                const currentStatus = container.dataset.status || '';
+                const title = container.dataset.title || '';
+                const reporter = container.dataset.reporter || '-';
+                const maskedNik = container.dataset.maskedNik || '-';
+                const maskedPhone = container.dataset.maskedPhone || '-';
+                const location = container.dataset.location || '-';
+                const date = container.dataset.date || '-';
+                const actionUrl = container.dataset.actionUrl || '';
+                const detailUrl = container.dataset.detailUrl || '';
 
-                verificationForm.action = '/admin/laporan/' + reportId;
+                if (isSameOriginUrl(actionUrl)) {
+                    verificationForm.action = new URL(actionUrl, window.location.origin).toString();
+                }
 
-                const previewTitle = document.getElementById('previewTitle');
-                const previewSummary = document.getElementById('previewSummary');
-                const statusSelect = document.getElementById('statusSelect');
-                const saveStatusBtn = document.getElementById('saveStatusBtn');
-                const detailWrapper = document.getElementById('previewDetailWrapper');
-                const detailLink = document.getElementById('previewDetailLink');
-                const followUpNotes = document.getElementById('followUpNotes');
-
-                if (previewTitle) previewTitle.textContent = 'Verifikasi Cepat — #' + ticketCode;
+                if (previewTicket) {
+                    previewTicket.textContent = ticketCode ? '#' + ticketCode : '';
+                    previewTicket.classList.toggle('hidden', ticketCode === '');
+                }
+                if (previewTitle) {
+                    previewTitle.textContent = headingPrefix
+                        ? `${headingPrefix} — #${ticketCode}`
+                        : `#${ticketCode}`;
+                }
                 if (previewSummary) previewSummary.textContent = title;
-                if (statusSelect) statusSelect.value = currentStatus;
+                if (previewReporter) previewReporter.textContent = reporter;
+                if (previewMaskedNik) previewMaskedNik.textContent = maskedNik;
+                if (previewMaskedPhone) previewMaskedPhone.textContent = maskedPhone;
+                if (previewLocation) previewLocation.textContent = location;
+                if (previewDate) previewDate.textContent = date;
+                if (statusSelect && currentStatus) statusSelect.value = currentStatus;
                 if (saveStatusBtn) saveStatusBtn.disabled = false;
 
                 adminTableRows.forEach((r) => {
-                    r.classList.remove('bg-slate-50/90', 'ring-1', 'ring-inset', 'ring-[#131b2e]/15');
+                    const isSelected = r.dataset.id === reportId;
+                    r.classList.toggle('bg-slate-50/90', isSelected);
+                    r.classList.toggle('ring-1', isSelected);
+                    r.classList.toggle('ring-inset', isSelected);
+                    r.classList.toggle('ring-[#131b2e]/15', isSelected);
                     const rowBtn = r.querySelector('.row-action-btn');
                     if (rowBtn) {
-                        rowBtn.classList.remove('bg-[#131b2e]', 'text-white', 'border-[#131b2e]');
-                        rowBtn.classList.add('text-[#131b2e]', 'bg-white', 'border-slate-300');
+                        rowBtn.classList.toggle('bg-[#131b2e]', isSelected);
+                        rowBtn.classList.toggle('text-white', isSelected);
+                        rowBtn.classList.toggle('border-[#131b2e]', isSelected);
+                        rowBtn.classList.toggle('text-[#131b2e]', !isSelected);
+                        rowBtn.classList.toggle('bg-white', !isSelected);
+                        rowBtn.classList.toggle('border-slate-300', !isSelected);
                     }
                 });
 
-                row.classList.add('bg-slate-50/90', 'ring-1', 'ring-inset', 'ring-[#131b2e]/15');
-                btn.classList.remove('text-[#131b2e]', 'bg-white', 'border-slate-300');
-                btn.classList.add('bg-[#131b2e]', 'text-white', 'border-[#131b2e]');
+                adminMobileCards.forEach((card) => {
+                    const isSelected = card.dataset.id === reportId;
+                    card.classList.toggle('ring-1', isSelected);
+                    card.classList.toggle('ring-[#131b2e]/25', isSelected);
+                    const cardBtn = card.querySelector('.row-action-btn');
+                    if (cardBtn) {
+                        cardBtn.classList.toggle('bg-[#131b2e]', isSelected);
+                        cardBtn.classList.toggle('text-white', isSelected);
+                        cardBtn.classList.toggle('border-[#131b2e]', isSelected);
+                        cardBtn.classList.toggle('text-[#131b2e]', !isSelected);
+                        cardBtn.classList.toggle('bg-white', !isSelected);
+                        cardBtn.classList.toggle('border-slate-300', !isSelected);
+                    }
+                });
 
-                if (detailWrapper && detailLink) {
-                    detailLink.href = '/laporan/' + reportId;
+                if (detailWrapper && detailLink && isSameOriginUrl(detailUrl)) {
+                    detailLink.href = new URL(detailUrl, window.location.origin).toString();
+                    detailLink.removeAttribute('target');
                     detailWrapper.classList.remove('hidden');
                 }
 
-                if (followUpNotes) followUpNotes.focus();
+                if (verificationPanel) {
+                    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    verificationPanel.scrollIntoView({
+                        behavior: prefersReduced ? 'auto' : 'smooth',
+                        block: 'start',
+                    });
+                }
+
+                if (followUpNotes) {
+                    followUpNotes.focus({ preventScroll: true });
+                }
             });
         });
     }
