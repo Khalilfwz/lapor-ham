@@ -13,19 +13,64 @@ class PortfolioLock
         return is_bool($locked) ? $locked : app()->isProduction();
     }
 
+    public static function isDemoEnabled(): bool
+    {
+        if (! self::isEnabled()) {
+            return false;
+        }
+
+        $demo = config('portfolio.demo');
+
+        return is_bool($demo) ? $demo : false;
+    }
+
     public static function isAllowedRequest(Request $request): bool
     {
-        $allowedMethods = ['GET', 'HEAD'];
+        $realMethod = $request->getRealMethod();
+        if ($request->method() !== $realMethod) {
+            return false;
+        }
+
         $allowedPaths = config('portfolio.allowed_paths', ['/']);
+        if (
+            in_array($realMethod, ['GET', 'HEAD'], true)
+            && is_array($allowedPaths)
+            && in_array($request->getPathInfo(), $allowedPaths, true)
+        ) {
+            return true;
+        }
 
-        if (! in_array($request->getRealMethod(), $allowedMethods, true)) {
+        return self::isDemoAllowedRequest($request);
+    }
+
+    public static function isDemoAllowedRequest(Request $request): bool
+    {
+        if (! self::isDemoEnabled()) {
             return false;
         }
 
-        if (! is_array($allowedPaths)) {
+        $realMethod = $request->getRealMethod();
+        if ($request->method() !== $realMethod) {
             return false;
         }
 
-        return in_array($request->getPathInfo(), $allowedPaths, true);
+        $demoRoutes = config('portfolio.demo_routes');
+        if (! is_array($demoRoutes)) {
+            return false;
+        }
+
+        $patterns = $demoRoutes[$realMethod] ?? null;
+        if (! is_array($patterns)) {
+            return false;
+        }
+
+        $path = $request->getPathInfo();
+        foreach ($patterns as $pattern) {
+            if (is_string($pattern) && $pattern !== '' && preg_match($pattern, $path) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
